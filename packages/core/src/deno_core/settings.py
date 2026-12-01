@@ -1,7 +1,7 @@
 """Typed application settings (pydantic-settings).
 
 Sources, highest priority first: environment variables, secret files in
-``DENO_SECRETS_DIR`` (Docker/K8s secrets, one file per setting name), then the
+``DENO_SECRETS_DIR`` (one file per setting name), then the
 ``.env`` file in the working directory. Unknown variables are ignored.
 
 ``get_settings()`` validates once per process; in production it fails fast on
@@ -12,13 +12,10 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
-from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
-
-REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
 class Settings(BaseSettings):
@@ -33,7 +30,7 @@ class Settings(BaseSettings):
     log_level: Literal["debug", "info", "warning", "error"] = "info"
     log_json: bool = Field(default=True, description="JSON logs; set false for human-readable dev output")
 
-    # --- LLM provider (NVIDIA NIM, ADR-008) ---
+    # --- LLM provider (NVIDIA NIM) ---
     nvidia_nim_api_key: SecretStr = SecretStr("")
     # More keys = more throughput: each key has its own 40/min cap, runs are spread across them, and the run
     # line (run_queue_capacity) grows with them. Comma-separated; only keys you're allowed to use.
@@ -67,7 +64,7 @@ class Settings(BaseSettings):
     # --- Data ---
     database_url: str = Field(default="", description="postgresql+asyncpg://… (Supabase Postgres)")
     valkey_url: str = "redis://127.0.0.1:6379/0"
-    # --- Web search (X, LinkedIn posts and Product Hunt discovery use `site:` queries; docs/15) ---
+    # --- Web search (X, LinkedIn posts and Product Hunt discovery use `site:` queries) ---
     # exa: Exa's hosted search; needs no key (EXA_API_KEY only raises the rate limit). brave: the Brave
     # Search API (needs a key; the only backend with a real X index). searxng: a self-hosted SearXNG.
     # none: those sources report "web search is not configured" and every other source still runs.
@@ -76,7 +73,7 @@ class Settings(BaseSettings):
     brave_search_api_key: SecretStr = SecretStr("")
     exa_api_key: SecretStr = SecretStr("")
 
-    # --- Jobs (docs/15) ---
+    # --- Jobs ---
     # taskiq: Valkey queue + a worker process (local dev). vercel_queue: one Vercel Queues message per
     # graph run, executed by a push subscriber function (production; no worker to keep running).
     task_runner: Literal["taskiq", "vercel_queue"] = "taskiq"
@@ -91,7 +88,7 @@ class Settings(BaseSettings):
     # Vercel Cron sends "Authorization: Bearer $CRON_SECRET" to /internal/cron/*. Empty = 404.
     cron_secret: SecretStr = SecretStr("")
 
-    # --- Sources (Phase 5) ---
+    # --- Sources ---
     # Hosts whose robots.txt disallows bots but the operator has decided (after legal review)
     # to fetch anyway, e.g. "www.linkedin.com,cdn.syndication.twimg.com". Empty = obey robots.txt.
     sources_robots_opt_in: Annotated[set[str], NoDecode] = set()
@@ -100,7 +97,7 @@ class Settings(BaseSettings):
     github_token: SecretStr = SecretStr("")
     takedown_rate_limit_per_hour: int = 5
 
-    # --- Auth (Supabase, ADR-003) ---
+    # --- Auth (Supabase) ---
     supabase_url: str = ""
     supabase_jwt_audience: str = "authenticated"
     supabase_legacy_jwt_secret: SecretStr = SecretStr("")
@@ -123,7 +120,7 @@ class Settings(BaseSettings):
     mcp_writes_per_minute: int = 30
     media_searches_per_hour: int = 60
 
-    # --- Billing (Stripe, ADR-012). Billing endpoints return 503 until these are set. ---
+    # --- Billing (Stripe). Billing endpoints return 503 until these are set. ---
     stripe_secret_key: SecretStr = SecretStr("")
     stripe_webhook_secret: SecretStr = SecretStr("")
     stripe_price_pro: str = ""  # price_… for the Pro monthly subscription
@@ -131,15 +128,13 @@ class Settings(BaseSettings):
     api_url: str = "http://localhost:8000"
     app_url: str = "http://localhost:3000"  # where Stripe sends people back after checkout / portal
 
-    # --- Observability (ADR-013) ---
+    # --- Observability ---
     sentry_dsn: SecretStr = SecretStr("")
     sentry_traces_sample_rate: float = Field(default=0.05, ge=0, le=1)
     metrics_token: SecretStr = SecretStr("")  # bearer token for GET /metrics; empty = only from localhost
     worker_metrics_port: int = 9000
 
     # --- HTTP ---
-    backend_host: str = "127.0.0.1"
-    backend_port: int = 8000
     web_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     request_max_bytes: int = 1_048_576
     api_rate_limit_per_minute: int = 60
@@ -199,10 +194,6 @@ class Settings(BaseSettings):
     @property
     def billing_enabled(self) -> bool:
         return bool(self.stripe_secret_key.get_secret_value() and self.stripe_price_pro)
-
-    @property
-    def auth_enabled(self) -> bool:
-        return bool(self.supabase_url)
 
 
 @lru_cache(maxsize=1)

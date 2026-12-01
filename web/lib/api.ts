@@ -507,12 +507,10 @@ export const api = {
   report: (runId: string) => request<Report>(`/runs/${enc(runId)}/report`),
   resume: (runId: string, wrongClaimIds: string[]) =>
     send<Run>('POST', `/runs/${enc(runId)}/resume`, { approve: true, wrong_claim_ids: wrongClaimIds }),
-  cancel: (runId: string) => send<Run>('POST', `/runs/${enc(runId)}/cancel`),
   runCommunities: (runId: string) => request<Community[]>(`/runs/${enc(runId)}/communities`),
 
   voiceSamples: () => request<VoiceSample[]>('/voice/samples'),
   addVoiceSample: (text: string) => send<VoiceSample>('POST', '/voice/samples', { text }),
-  deleteVoiceSample: (id: string) => send<void>('DELETE', `/voice/samples/${enc(id)}`),
   buildVoiceProfile: () => send<VoiceProfile>('POST', '/voice/profile'),
   voiceProfile: () => request<VoiceProfile | null>('/voice/profile'),
 

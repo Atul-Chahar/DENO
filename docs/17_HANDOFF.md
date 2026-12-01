@@ -117,6 +117,13 @@ pass `studio check` once filled. New blocks `compare` (before/after wipe), `term
 (line chart, axis from zero); scenes can be `"theme": "dark"`. Six of 14 recipes are runnable now. Next: npm +
 `AGENTS.md` + `studio connect` (A1–A3), then the Free plan limit and pricing-page honesty.
 
+### 2026-12-02: codebase cleanup (branch `chore/cleanup-dead-code`)
+Removed the v1 prototype (`public/`, `gateway/`, `design/`, `spikes/`), docs 01–04, 06–08, 12, 14, 15, the runbooks,
+the old build log and PRD, one-off scripts, the unused LLM cache and other unreferenced code, unused CSS rules and
+the visual-diff tooling. README, docs/11 and `.env.example` now match the code. Older text that mentions removed
+docs refers to git history. **Kept on purpose, ask before removing:** the Stripe billing code (until Razorpay
+replaces it), the local taskiq worker, the SearXNG backend (docs/24), `deploy/backup/`.
+
 ## 3. Waiting on the user (ask before assuming)
 1. **Before a demo with many people on one Wi-Fi** (docs/19 §2), all dashboard-only, not verified by us:
    Supabase Auth → Rate Limits (per-IP sign-in/refresh limits up), custom SMTP (or everyone uses Google; the

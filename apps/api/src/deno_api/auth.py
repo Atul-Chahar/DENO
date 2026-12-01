@@ -1,6 +1,6 @@
 """Supabase Auth access-token verification.
 
-Supabase owns sign-up, login, OAuth and sessions (ADR-003). The API only has
+Supabase owns sign-up, login, OAuth and sessions. The API only has
 to answer "who is calling": it verifies the bearer access token against the
 project's JWKS and uses the ``sub`` claim as the user id.
 

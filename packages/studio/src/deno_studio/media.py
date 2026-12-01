@@ -39,7 +39,6 @@ import httpx
 
 MediaKind = Literal["video", "image", "sfx", "music", "icon"]
 Orientation = Literal["landscape", "portrait", "square"]
-KINDS: tuple[MediaKind, ...] = ("video", "image", "sfx", "music", "icon")
 CACHE_TTL_S = 24 * 3600  # Pixabay requires 24 h caching; it also spares everyone's rate limits
 TIMEOUT = httpx.Timeout(8.0, connect=4.0)
 CC0 = 'license:"Creative Commons 0"'

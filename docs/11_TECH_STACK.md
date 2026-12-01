@@ -2,55 +2,30 @@
 
 What Deno is built with, why, and where each piece lives in the repo. Deployment:
 [`09_FREE_DEPLOYMENT.md`](09_FREE_DEPLOYMENT.md). Variables: [`10_CONFIGURATION.md`](10_CONFIGURATION.md).
-Design detail and ADRs: [`02_ARCHITECTURE.md`](02_ARCHITECTURE.md), [`08_DEVELOPMENT_PLAN.md`](08_DEVELOPMENT_PLAN.md).
 
 ## 1. At a glance
 
 | Layer | Technology | Hosted on (prod) |
 |---|---|---|
-| Web app | Next.js 16, React 19, TypeScript, hand-written CSS (pixel-identical to the original design) | Vercel |
+| Web app | Next.js 16, React 19, TypeScript, hand-written CSS | Vercel |
 | Auth | Supabase Auth (email + password, Google OAuth, TOTP 2FA) via `@supabase/ssr` | Supabase |
-| API | Python 3.12, FastAPI, Pydantic v2 | Vercel Python function (`hnd1`) |
+| API | Python 3.12, FastAPI, Pydantic v2, MCP server | Vercel Python function (`hnd1`) |
 | Agents | LangGraph `StateGraph` + LangChain (structured output, Postgres checkpointer) | Vercel Queues push subscriber |
-| LLM | NVIDIA NIM (OpenAI-compatible): Nemotron 3 Super 120B, Llama 3.2 11B fallback, Nemotron embed + rerank | NVIDIA |
+| LLM | NVIDIA NIM (OpenAI-compatible): Nemotron chat, fallback, embed and rerank models (docs/10) | NVIDIA |
 | Database | PostgreSQL + pgvector (`halfvec` 2048-d), SQLAlchemy 2 async + asyncpg, Alembic | Supabase |
-| Cache / events / limits | Valkey / Redis (`redis[hiredis]`) | Upstash |
+| Cache / events / limits | Redis (`redis[hiredis]`) | Upstash |
 | Background jobs | Vercel Queues (production) or taskiq (local) | Vercel |
-| Scheduled jobs | taskiq scheduler (local/VPS) or Cloud Scheduler → `/internal/cron/*` | Cloud Scheduler |
-| Web search | Brave Search API (optional; SearXNG for local dev) | hosted API |
+| Scheduled jobs | Vercel Cron → `/internal/cron/*` (local: taskiq scheduler) | Vercel |
+| Web search | Exa (default), Brave or SearXNG (optional) | hosted API |
 | Scraping | httpx (HTTP/2), selectolax, defusedxml | — |
 | Text analysis | NumPy (Burrows' Delta stylometry), regex anti-slop gates | — |
-| Observability | structlog JSON logs, Prometheus metrics, Sentry, Langfuse | Cloud Logging |
-| Billing (later) | Stripe | — |
-| Tooling | uv workspace, ruff, mypy `--strict`, pytest, schemathesis, ESLint, tsc, Playwright visual diff | GitHub Actions |
-| Containers | Docker multi-stage (uv, non-root uid 10001), BuildKit | Artifact Registry |
+| Observability | structlog JSON logs, Prometheus metrics, Sentry, Langfuse | Vercel logs |
+| Billing (not live) | Stripe code in place; Razorpay planned | — |
+| Tooling | uv workspace, ruff, mypy `--strict`, pytest, schemathesis, ESLint, tsc | GitHub Actions |
 
 ## 2. Repository layout
 
-```
-apps/
-  api/      deno_api     FastAPI app: v1 routes (projects, runs, content, me, billing, takedowns),
-                         Supabase JWT auth, SSE run stream, /internal/cron, /readyz, /metrics
-  worker/   deno_worker  graph-run handlers, the Vercel Queues subscriber (queue.py), local taskiq tasks
-packages/
-  core/     deno_core    settings, logging, errors, DB session + models, jobs.enqueue, gcp.py, maintenance, rate limits
-  gates/    deno_gates   anti-slop gates, density scorer, Ban Risk Score, stylometry (pure Python + NumPy)
-  llm/      deno_llm     model router (fast/strong/judge + fallback), NIM limiter, LLM cache, Langfuse
-  rag/      deno_rag     chunking, embeddings, rerank, retrieval over pgvector
-  sources/  deno_sources keyless sources: Reddit, Hacker News, X syndication, LinkedIn public pages, RSS feeds; robots.txt checks
-                         github.py / website.py: read the repo or product site an idea links to (intake);
-                         website.py is SSRF-guarded (public IPs only, pinned connection, robots.txt, 1 MB cap)
-  graphs/   deno_graphs  LangGraph graphs: validation/ (idea → verdict) and content/ (30-day plan)
-web/                     Next.js app (app router): marketing, auth, /app workspace, account, legal
-migrations/              Alembic migrations (0001 schema, 0002 seed data, 0003 profile fields)
-deploy/                  backup/ (Supabase backup + restore drill)
-server/                  Vercel entrypoints: app.py (FastAPI), queues.py (subscriber)
-vercel.json              API project: region, crons
-evals/                   retrieval and gate evaluation scripts
-tests/                   unit, integration (local postgres-test only), live (NIM, opt-in)
-Dockerfile               one backend image for API, worker, job and migrations
-public/, gateway/        legacy static UI and Deno gateway, kept for the visual-diff baseline
-```
+The folder map is in the [README](../README.md#repository-map).
 
 ## 3. Request paths
 
@@ -74,7 +49,7 @@ browser over SSE.
   and the same graph runs in a worker or a one-shot job.
 - **NVIDIA NIM:** free trial key, OpenAI-compatible. The 40 req/min cap is enforced client-side through Redis.
 - **Vercel Queues instead of an always-on worker:** one push-delivered message per run; nothing runs while
-  idle, and a redelivered message resumes from the checkpoint. No containers, no second cloud (docs/15).
+  idle, and a redelivered message resumes from the checkpoint. No containers, no second cloud.
 - **Same code everywhere:** the API and the queue subscriber are two functions built from one deploy.
 - **Tokyo region for everything:** Supabase, Upstash and the Vercel functions (`hnd1`) sit side by side,
   which keeps database round trips short.
@@ -92,5 +67,5 @@ cd web && npm install && npm run dev                         # http://localhost:
 Checks before pushing:
 ```bash
 uv run ruff check . && uv run mypy && uv run pytest          # integration tests need TEST_DATABASE_URL (CI provides one)
-cd web && npm run lint && npx tsc --noEmit && npm run build
+cd web && npm run lint && npm run typecheck && npm run build
 ```

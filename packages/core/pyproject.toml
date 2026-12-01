@@ -17,7 +17,7 @@ dependencies = [
   "taskiq>=0.12.6,<0.13",
   "taskiq-redis>=1.2.3,<2",
   "httpx>=0.28,<0.29",
-  # Vercel Queues: graph runs on Vercel (docs/15)
+  # Vercel Queues: graph runs on Vercel
   "vercel-queue>=0.1",
 ]
 

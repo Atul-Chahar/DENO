@@ -983,7 +983,6 @@ requires-dist = [
 name = "deno-workspace"
 version = "0.1.0"
 source = { virtual = "." }
-default-groups = ["dev", "spikes"]
 dependencies = [
     { name = "deno-api" },
     { name = "deno-core" },
@@ -1008,12 +1007,6 @@ dev = [
     { name = "schemathesis" },
     { name = "types-defusedxml" },
     { name = "types-pyyaml" },
-]
-spikes = [
-    { name = "httpx" },
-    { name = "langchain-nvidia-ai-endpoints" },
-    { name = "langchain-openai" },
-    { name = "python-dotenv" },
 ]
 
 [package.metadata]
@@ -1041,12 +1034,6 @@ dev = [
     { name = "schemathesis", specifier = ">=4.28,<5" },
     { name = "types-defusedxml", specifier = ">=0.7" },
     { name = "types-pyyaml", specifier = ">=6.0" },
-]
-spikes = [
-    { name = "httpx", specifier = ">=0.28,<0.29" },
-    { name = "langchain-nvidia-ai-endpoints", specifier = ">=1.4.3,<2" },
-    { name = "langchain-openai", specifier = ">=1.6.5,<2" },
-    { name = "python-dotenv", specifier = ">=1.2" },
 ]
 
 [[package]]

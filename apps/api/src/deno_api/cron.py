@@ -1,4 +1,4 @@
-"""Maintenance endpoints for Vercel Cron Jobs (docs/15).
+"""Maintenance endpoints for Vercel Cron Jobs.
 
 Vercel Cron calls each path with GET and ``Authorization: Bearer $CRON_SECRET``. The secret is
 compared in constant time, so a leaked URL alone can't trigger anything. With CRON_SECRET empty the

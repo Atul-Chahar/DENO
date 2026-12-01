@@ -3,7 +3,7 @@
 LinkedIn's robots.txt and user agreement prohibit automated access without
 permission. These clients therefore only fetch when the operator has opted the
 host in (``robots_opt_in``), fetch single pages on a user-initiated run, stop on
-999/authwall, and never log in. Legal review is an open PRD question.
+999/authwall, and never log in. Legal review is an open question.
 """
 
 from __future__ import annotations

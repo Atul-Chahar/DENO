@@ -67,7 +67,7 @@ PER_SOURCE_LIMIT = {  # results per query
     SourceName.PRODUCTHUNT: 10,
 }
 MAX_POSTS_PER_SOURCE = 80
-# Per-source wall-clock budgets. A whole run has to fit one 300 s function on Vercel Hobby (docs/15), so
+# Per-source wall-clock budgets. A whole run has to fit one 300 s function on Vercel Hobby, so
 # collection gets about a third of it; Reddit (one call per subreddit, slow upstream) gets 1.5x.
 SOURCE_TIMEOUT_S = 60.0
 REDDIT_BUDGET_FACTOR = 1.5

@@ -159,7 +159,7 @@ class RedditClient(SourceClient):
         return res
 
     async def top_posts(self, subreddit: str, *, since: datetime, limit: int = 50) -> list[Post]:
-        """Highest-scoring posts in a community since a date (trend mining, Phase 10)."""
+        """Highest-scoring posts in a community since a date (trend mining)."""
         res = await self.fetcher.get(
             f"{API}/posts/search",
             source=self.name,

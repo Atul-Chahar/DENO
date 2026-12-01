@@ -1,4 +1,4 @@
-"""Billing (ADR-012): Stripe Checkout + Customer Portal + webhooks. Deno never stores card data.
+"""Billing: Stripe Checkout + Customer Portal + webhooks. Deno never stores card data.
 
 - Checkout and Portal return a Stripe-hosted URL; the browser goes there.
 - The webhook is the only thing that changes a plan. It verifies Stripe's signature, records every event

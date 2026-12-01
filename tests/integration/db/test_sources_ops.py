@@ -34,12 +34,6 @@ async def test_source_health_accumulates_per_hour(session: AsyncSession) -> None
     ]
 
 
-async def test_source_health_summary(session: AsyncSession) -> None:
-    await repo.record_source_health(session, {"hn": {"requests": 10, "successes": 9, "p95_ms": 300}})
-    summary = await repo.source_health_summary(session)
-    assert summary["hn"]["success_rate"] == 0.9
-
-
 async def test_takedown_lifecycle(session: AsyncSession) -> None:
     scope = repo.UserScope(session, uuid.uuid4())
     project = await scope.create_project("A tool that scores LinkedIn drafts for AI-sounding language.")

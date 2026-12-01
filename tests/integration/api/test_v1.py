@@ -230,7 +230,7 @@ async def _start(client: httpx.AsyncClient, headers: dict[str, str]) -> str:
 
 
 async def fake_graph(ctx: RunContext) -> RunOutcome:
-    """Stands in for the Phase 8 graph: emits node events and writes findings."""
+    """Stands in for the validation graph: emits node events and writes findings."""
     await ctx.emit("node_started", node="collect_x")
     async with ctx.sessionmaker() as session, session.begin():
         scope = ctx.scope(session)

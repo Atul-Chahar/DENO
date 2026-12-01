@@ -1,4 +1,4 @@
-"""Validation-run lifecycle, independent of what actually runs (the LangGraph graph, Phase 8).
+"""Validation-run lifecycle, independent of what actually runs (the LangGraph graph).
 
 ``execute_run`` owns status transitions, events and failure handling; a
 *runner* does the work. Re-delivery of the same job is safe: a run already in

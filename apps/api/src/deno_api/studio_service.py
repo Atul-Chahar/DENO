@@ -21,7 +21,7 @@ from redis.exceptions import RedisError
 from deno_core.db import models as m
 from deno_core.db.enums import NoteStatus, Plan, StudioKind, StudioStatus
 from deno_core.db.repositories import UserScope
-from deno_core.errors import Conflict, InvalidInput, NotFound, QuotaExceeded, RateLimited
+from deno_core.errors import Conflict, InvalidInput, QuotaExceeded, RateLimited
 from deno_core.logging import get_logger
 from deno_core.ratelimit import SlidingWindowLimiter
 from deno_core.settings import Settings
@@ -159,7 +159,7 @@ async def allowed_numbers(scope: UserScope, project_id: uuid.UUID | None) -> tup
     return frozenset(numbers_in(text)), frozenset(number_words_in(text))
 
 
-# --------------------------------------------------------------------------- founder context (docs/12 R2)
+# --------------------------------------------------------------------------- founder context
 
 
 async def founder_context(scope: UserScope, project_id: uuid.UUID, dashboard: str) -> dict[str, Any]:
@@ -687,10 +687,3 @@ async def approve(scope: UserScope, item_id: uuid.UUID) -> m.StudioItem:
     if item.kind == StudioKind.VIDEO:  # approved = "more like this": counts double
         await learn(scope, lambda learned: personas.observe_film(learned, dict(ver.manifest or {}), weight=2))
     return item
-
-
-async def get_item_or_404(scope: UserScope, item_id: str) -> m.StudioItem:
-    try:
-        return await scope.get_studio_item(uuid.UUID(item_id))
-    except ValueError:
-        raise NotFound() from None

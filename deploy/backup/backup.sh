@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nightly logical backup of the Deno database (docs/08 Phase 2).
+# Nightly logical backup of the Deno database.
 #
 #   DATABASE_URL=postgresql://user:pass@host:5432/postgres deploy/backup/backup.sh
 #

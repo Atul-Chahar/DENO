@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 /**
  * Fades sections in as they scroll into view (every <section> after the
- * first three, same as the original landing.js). Renders nothing.
+ * first three). Renders nothing.
  */
 export function ScrollReveal() {
   useEffect(() => {

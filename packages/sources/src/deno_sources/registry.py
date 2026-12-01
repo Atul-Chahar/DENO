@@ -52,7 +52,7 @@ DAILY_CAPS: dict[str, int] = {
 @dataclass
 class SourceConfig:
     searxng_url: str = ""
-    web_search_provider: str = "searxng"  # exa | brave | searxng | none (docs/15)
+    web_search_provider: str = "searxng"  # exa | brave | searxng | none
     web_search_api_key: str = ""
     robots_opt_in: set[str] = field(default_factory=set)
     subreddits: list[str] = field(default_factory=list)
