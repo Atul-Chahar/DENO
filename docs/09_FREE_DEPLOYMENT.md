@@ -1,7 +1,7 @@
 # 09 — Deployment (Vercel + Supabase + Upstash)
 
 Status: **live, 2026-11-12.** Replaces the Google Cloud Run deployment (removed; history in git).
-Why and how we moved: docs/15. No GCP, no Docker, nothing to keep running.
+The move from Google Cloud is in git history. No GCP, no Docker, nothing to keep running.
 
 | Piece | Where | Name / URL |
 |---|---|---|
@@ -74,7 +74,7 @@ Manual deploy, if ever needed: `npx vercel@latest deploy --prod` from the repo r
 - Functions: 300 s max. The run budget is 270 s, so a run fits one invocation, with a hand-off if not.
 - Crons: once a day each (purge 03:17 UTC, requeue 03:40 UTC). Queue redelivery covers retries in between.
 - Queues: 1,000,000 operations a month included.
-- **Hobby is for non-commercial use.** Move to Pro before charging customers (docs/14, docs/15 §5).
+- **Hobby is for non-commercial use.** Move to Pro before charging customers.
 
 ## 5. Checking it
 

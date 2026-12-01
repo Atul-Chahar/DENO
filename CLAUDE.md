@@ -10,7 +10,7 @@ gotchas). Then the doc for the task at hand (map below). Re-check live state bef
 `git log origin/main`, `npx --yes vercel@65.14.0 env ls production`): docs can lag by a few hours.
 
 ## Hard rules (decided by the user, don't re-litigate)
-- **Infra: Vercel + Supabase + Upstash only.** No GCP, no Docker, no self-hosted services (docs/15).
+- **Infra: Vercel + Supabase + Upstash only.** No GCP, no Docker, no self-hosted services.
   Vercel is on the **Hobby (free) plan** until launch: every function ≤ 300 s, crons once a day.
 - **A validation run must finish in under 5 minutes** (measured 207–257 s; budget logic in
   `deno_graphs/validation/nodes.py` + `deno_worker/queue.py` hand-off). Re-measure after changes that touch runs.
@@ -86,7 +86,9 @@ plugin/kit                 `studio` CLI: init (`--recipe`: runnable recipes in t
 server/                    Vercel entry shims (app.py, queues.py)   vercel.json  API project config
 web/                       Next.js app (own vercel.json pins nextjs); Studio UI in components/studio/; marketing site,
                            /pricing, /docs (content in lib/docs/content.ts), /llms.txt, dashboard home /app/home (docs/21)
-migrations/                Alembic (head: 0006)   scripts/  run_validation.py, probe_sources.py, build_plugin.py
+migrations/                Alembic (head: 0006)   scripts/  run_validation.py, probe_sources.py, build_plugin.py, set_plan.py
+evals/                     gate, retrieval and verdict quality checks
+deploy/backup/             database backup and restore scripts
 ```
 
 ## Doc map
@@ -100,10 +102,11 @@ migrations/                Alembic (head: 0006)   scripts/  run_validation.py, p
 - `docs/19_DEMO_DAY.md` — many users at once: fair run line, NIM key pool, Supabase Auth settings for one shared Wi-Fi
 - `docs/16_BYO_AI_MCP.md` — bring-your-own-AI MCP plan (phase 1 shipped; phase 2 next)
 - `docs/09_FREE_DEPLOYMENT.md` — deploy runbook (Vercel)   ·  `docs/10_CONFIGURATION.md` — every env var
-- `docs/15_SERVERLESS_MIGRATION.md` — why/how GCP was replaced
-- `docs/12_STUDIO_MCP_PLAN.md`, `docs/13_VIDEO_RESEARCH.md` — Studio background research
-- `docs/14_MONETIZATION.md` — pricing model benchmarked on Pocket CD
-- `docs/11_TECH_STACK.md`, `docs/02_ARCHITECTURE.md`, `docs/01_PRD.md` — background
+- `docs/11_TECH_STACK.md` — stack and request paths   ·  `docs/supabase-setup.md` — Auth settings
+- `docs/13_VIDEO_RESEARCH.md` — Studio research and source credits   ·  `docs/05_PLATFORM_RULES_AND_COMMUNITIES.md`
+  — where the seeded community rules came from
+- Docs 01–04, 06–08, 12, 14, 15 and the runbooks were removed in the December 2026 cleanup (v1 and finished plans).
+  Older docs still mention them; read them from git history (`git log --all -- docs/<name>`).
 
 ## Useful commands
 ```bash

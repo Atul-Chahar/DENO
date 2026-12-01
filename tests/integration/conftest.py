@@ -1,5 +1,4 @@
-"""Postgres-backed tests. Needs TEST_DATABASE_URL (CI service container, or
-`docker compose -f compose.dev.yml --profile test up -d postgres-test` locally);
+"""Postgres-backed tests. Needs TEST_DATABASE_URL (CI provides one);
 skipped when the database isn't reachable."""
 
 import asyncio

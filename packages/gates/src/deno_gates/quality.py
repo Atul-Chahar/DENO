@@ -1,4 +1,4 @@
-"""Post-generation quality verification (docs/08 Phase 14 safeguard).
+"""Post-generation quality verification.
 
 Scores a finished draft on ten dimensions, each 0–10:
     D1  Hook strength          – does the opening stop a scroll?
@@ -59,7 +59,7 @@ DIMENSION_WEIGHTS: dict[str, float] = {
 
 DEFAULT_THRESHOLD = 7  # 1–10
 # One regeneration: each attempt costs a rewrite, a judge call and a score, and a content plan must finish
-# inside one 300 s function on Vercel Hobby (docs/15). Raise it when runs have more headroom.
+# inside one 300 s function on Vercel Hobby. Raise it when runs have more headroom.
 MAX_REGEN_ATTEMPTS = 1
 
 

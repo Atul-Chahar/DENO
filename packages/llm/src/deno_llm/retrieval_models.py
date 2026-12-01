@@ -1,4 +1,4 @@
-"""Embedding and rerank clients (ADR-007) behind small protocols so tests and evals can swap them."""
+"""Embedding and rerank clients behind small protocols so tests and evals can swap them."""
 
 from __future__ import annotations
 

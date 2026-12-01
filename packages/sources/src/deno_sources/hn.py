@@ -57,11 +57,3 @@ class HackerNewsClient(SourceClient):
         stems = query_stems(query)
         posts = [p for h in hits if isinstance(h, dict) and (p := parse_hit(h))]
         return [p for p in posts if mentions_near(f"{p.title or ''} {p.text}", stems)][:limit]
-
-    async def total_mentions(self, query: str, *, since: datetime | None = None) -> int:
-        params: dict[str, str | int] = {"query": query, "hitsPerPage": 0}
-        if since:
-            params["numericFilters"] = f"created_at_i>{int(since.timestamp())}"
-        res = await self.fetcher.get(f"{API}/search", source=self.name, params=params, cache_ttl_s=6 * 3600)
-        data = res.json() if res.status == 200 else {}
-        return int(data.get("nbHits", 0)) if isinstance(data, dict) else 0

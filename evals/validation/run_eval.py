@@ -1,4 +1,4 @@
-"""Validation eval (docs/08 Phase 8): runs the real graph on labelled ideas and reports
+"""Validation eval : runs the real graph on labelled ideas and reports
 
 - junk_insufficient: share of junk ideas that end INSUFFICIENT_EVIDENCE (target ≥ 0.9)
 - fabricated_urls: citations whose URL isn't a stored document of that run (target 0; structural)

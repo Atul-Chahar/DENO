@@ -1,4 +1,4 @@
-"""Relational schema (docs/08 Phase 2).
+"""Relational schema.
 
 Conventions: UUIDv7 primary keys; ``created_at``/``updated_at`` timestamptz;
 every tenant table carries an indexed ``user_id`` (the Supabase auth user id);
@@ -38,7 +38,7 @@ from deno_core.db.enums import (
     VerdictKind,
 )
 
-EMBEDDING_DIM = 2048  # nvidia/nemotron-3-embed-1b (ADR-007); halfvec because HNSW on `vector` caps at 2000
+EMBEDDING_DIM = 2048  # nvidia/nemotron-3-embed-1b; halfvec because HNSW on `vector` caps at 2000
 
 
 def enum_col(enum: type[StrEnum]) -> sa.Enum:
@@ -550,7 +550,4 @@ class ReviewNote(IdMixin, TenantMixin, TimestampMixin, Base):
 
 TENANT_TABLES: tuple[str, ...] = tuple(
     sorted(t.name for t in Base.metadata.sorted_tables if "user_id" in t.c and t.name != "api_audit_log")
-)
-GLOBAL_TABLES: tuple[str, ...] = tuple(
-    sorted(t.name for t in Base.metadata.sorted_tables if t.name not in TENANT_TABLES)
 )

@@ -103,8 +103,6 @@ const COPY: Record<string, PersonaCopy> = {
   },
 };
 
-export const DEFAULT_PERSONA: string = data.default;
-
 export const PERSONAS: Persona[] = (data.personas as PersonaDefaults[]).map((p) => ({ ...p, ...COPY[p.id] }));
 
 export const findPersona = (id: string | null | undefined): Persona | undefined => PERSONAS.find((p) => p.id === id);

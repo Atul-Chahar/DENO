@@ -1144,30 +1144,6 @@ async def record_source_health(
     return written
 
 
-async def source_health_summary(session: AsyncSession, *, hours: int = 24) -> dict[str, dict[str, Any]]:
-    since = health_window() - timedelta(hours=hours - 1)
-    rows = await session.execute(
-        select(
-            m.SourceHealth.source,
-            func.sum(m.SourceHealth.requests),
-            func.sum(m.SourceHealth.successes),
-            func.max(m.SourceHealth.p95_ms),
-        )
-        .where(m.SourceHealth.window_start >= since)
-        .group_by(m.SourceHealth.source)
-    )
-    out: dict[str, dict[str, Any]] = {}
-    for source, requests, successes, p95 in rows:
-        req = int(requests or 0)
-        out[str(source)] = {
-            "requests": req,
-            "successes": int(successes or 0),
-            "success_rate": round(int(successes or 0) / req, 3) if req else None,
-            "p95_ms": p95,
-        }
-    return out
-
-
 # ---- communities (global reference data) ------------------------------------------------
 
 

@@ -1,4 +1,4 @@
-"""Vercel Queues push subscriber: executes graph runs on Vercel (docs/15).
+"""Vercel Queues push subscriber: executes graph runs on Vercel.
 
 Vercel builds this module into a private, queue-triggered function. Each message on the
 ``graph-runs`` topic is one run, ``{"task": "validation.run", "kwargs": {"run_id": ..., "user_id": ...}}``.

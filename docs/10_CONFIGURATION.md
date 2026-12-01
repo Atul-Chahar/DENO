@@ -17,7 +17,7 @@ today. Deployment steps are in [`09_FREE_DEPLOYMENT.md`](09_FREE_DEPLOYMENT.md).
 How the backend loads settings (`packages/core/src/deno_core/settings.py`, pydantic-settings), highest
 priority first:
 1. Environment variables.
-2. Secret files in `DENO_SECRETS_DIR`, one file per setting name (Docker / Kubernetes secrets).
+2. Secret files in `DENO_SECRETS_DIR`, one file per setting name (mounted secrets).
 3. The env file `DENO_ENV_FILE` (default `.env` in the working directory).
 
 Names are case-insensitive, and unknown variables are ignored (so `NVIDIA_NIM_MODEL`, `GATEWAY_PORT`
@@ -38,7 +38,7 @@ Legend for the **Prod** column: 🔒 = a secret Vercel env var, `—` = not set 
 |---|---|---|---|
 | `ENVIRONMENT` | `development` | `production` | `development` / `test` / `staging` / `production`. Production turns on the startup checks above |
 | `LOG_LEVEL` | `info` | — | `debug` / `info` / `warning` / `error` |
-| `LOG_JSON` | `true` | `true` | structlog JSON lines (Cloud Logging parses them). `false` = readable dev output |
+| `LOG_JSON` | `true` | `true` | structlog JSON lines. `false` = readable dev output |
 
 ### LLM (NVIDIA NIM)
 | Variable | Default | Prod | Purpose |
@@ -66,9 +66,9 @@ Legend for the **Prod** column: 🔒 = a secret Vercel env var, `—` = not set 
 | Variable | Default | Prod | Purpose |
 |---|---|---|---|
 | `DATABASE_URL` | empty | 🔒 `database-url` | `postgresql+asyncpg://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com:5432/postgres` (session pooler :5432 in `.env`, used by Alembic). The production secret uses the **transaction pooler :6543**: the session pooler allows only 15 clients project-wide |
-| `VALKEY_URL` | `redis://127.0.0.1:6379/0` | 🔒 `valkey-url` | Redis/Valkey: run events (SSE), run leases, rate limits, LLM cache, taskiq broker. `rediss://` for Upstash |
+| `VALKEY_URL` | `redis://127.0.0.1:6379/0` | 🔒 `valkey-url` | Redis/Valkey: run events (SSE), run leases, rate limits, source and media cache, taskiq broker. `rediss://` for Upstash |
 | `SCRAPED_TEXT_RETENTION_DAYS` | `90` | — | The purge cron deletes scraped text older than this |
-| `TEST_DATABASE_URL` | local `postgres-test` | n/a | Integration tests only. Never point it at Supabase: the tests drop every table, and the test setup refuses Supabase hosts |
+| `TEST_DATABASE_URL` | empty | n/a | Integration tests only. Never point it at Supabase: the tests drop every table, and the test setup refuses Supabase hosts |
 
 ### Auth (Supabase)
 | Variable | Default | Prod | Purpose |
@@ -132,7 +132,6 @@ Legend for the **Prod** column: 🔒 = a secret Vercel env var, `—` = not set 
 | Variable | Default | Prod | Purpose |
 |---|---|---|---|
 | `WEB_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | `https://deno-web-eight.vercel.app` | CORS allow-list for browsers calling the API directly |
-| `BACKEND_HOST` / `BACKEND_PORT` | `127.0.0.1` / `8000` | — | Local uvicorn bind (the image always listens on `0.0.0.0:8000`) |
 | `API_RATE_LIMIT_PER_MINUTE` | `60` | — | Per-user API limit |
 | `REQUEST_MAX_BYTES` | `1048576` | — | Request body cap |
 
@@ -151,7 +150,7 @@ Legend for the **Prod** column: 🔒 = a secret Vercel env var, `—` = not set 
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | `https://bfinvyflanpjfzlisspq.supabase.co` | Supabase client |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | `sb_publishable_…` | Browser-safe key. **Never** put the secret key in `web/` |
 | `NEXT_PUBLIC_SITE_URL` | yes | `https://deno-web-eight.vercel.app` | Auth email and OAuth redirects |
-| `BACKEND_URL` | no (Vercel "Secret" type) | `https://deno-api-46vgcwltwa-an.a.run.app` | Target of the `/api/*` rewrite in `next.config.ts` |
+| `BACKEND_URL` | no (Vercel "Secret" type) | `https://deno-api-swart.vercel.app` | Target of the `/api/*` rewrite in `next.config.ts` |
 
 All four are read **at build time**: after changing one, redeploy. With both Supabase variables empty,
 the web app runs in dev mode (no login needed).

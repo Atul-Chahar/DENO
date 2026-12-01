@@ -9,7 +9,7 @@ import pytest
 import respx
 
 from deno_sources import SourceConfig, SourceName, SourceUnavailable, build_clients, build_fetcher
-from deno_sources.feeds import parse_producthunt_atom, parse_trends_rss
+from deno_sources.feeds import parse_trends_rss
 from deno_sources.hn import parse_hit
 from deno_sources.linkedin import parse_job_cards, parse_post_page
 from deno_sources.normalize import canonical_url, clean_text, content_hash
@@ -102,17 +102,14 @@ def test_linkedin_parsers() -> None:
 
 
 def test_feed_parsers() -> None:
-    launches = parse_producthunt_atom(fixture("producthunt.atom"))
-    assert len(launches) == 2
-    assert launches[0].url.startswith("https://www.producthunt.com/")
     trends = parse_trends_rss(fixture("trends.rss"))
     assert [t.title for t in trends] == ["churn analytics", "ai writing tools"]
 
 
 def test_feed_parser_rejects_xml_bombs() -> None:
-    bomb = '<?xml version="1.0"?><!DOCTYPE lolz [<!ENTITY lol "lol"><!ENTITY lol2 "&lol;&lol;">]><feed>&lol2;</feed>'
+    bomb = '<?xml version="1.0"?><!DOCTYPE lolz [<!ENTITY lol "lol"><!ENTITY lol2 "&lol;&lol;">]><rss>&lol2;</rss>'
     with pytest.raises(Exception, match=r"(?i)entit"):
-        parse_producthunt_atom(bomb)
+        parse_trends_rss(bomb)
 
 
 # ---- clients end to end (mocked HTTP) ------------------------------------------------
@@ -223,13 +220,10 @@ async def test_linkedin_client_dedupes_and_hydrates_when_opted_in() -> None:
 @respx.mock
 async def test_hn_and_feed_clients() -> None:
     respx.get("https://hn.algolia.com/api/v1/search").respond(200, json=jfixture("hn.json"))
-    respx.get("https://www.producthunt.com/robots.txt").respond(200, text="User-agent: *\nDisallow: /search*")
-    respx.get("https://www.producthunt.com/feed").respond(200, text=fixture("producthunt.atom"))
     respx.get("https://trends.google.com/robots.txt").respond(200, text="User-agent: *\nDisallow: /explore?")
     respx.get("https://trends.google.com/trending/rss").respond(200, text=fixture("trends.rss"))
     c = clients()
     assert await c[SourceName.HN].search("churn")
-    assert len(await c[SourceName.PRODUCTHUNT].recent_launches()) == 2  # type: ignore[attr-defined]
     assert [t.title for t in await c[SourceName.TRENDS].search("churn analytics platform")] == ["churn analytics"]
 
 

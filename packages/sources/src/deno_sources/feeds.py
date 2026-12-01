@@ -1,4 +1,4 @@
-"""Feed-based sources: Product Hunt launches (Atom) and Google Trends daily trends (RSS)."""
+"""Feed-based sources: Product Hunt launches (web search) and Google Trends daily trends (RSS)."""
 
 from __future__ import annotations
 
@@ -13,44 +13,11 @@ from deno_sources.models import Engagement, Post, SourceName
 from deno_sources.net import Fetcher
 from deno_sources.normalize import canonical_url, clean_text
 
-ATOM = "{http://www.w3.org/2005/Atom}"
 HT = "{https://trends.google.com/trending/rss}"
 
 
 def _text(el: Element | None) -> str:
     return (el.text or "") if el is not None else ""
-
-
-def parse_producthunt_atom(xml: str) -> list[Post]:
-    root = SafeET.fromstring(xml)
-    posts: list[Post] = []
-    for entry in root.findall(f"{ATOM}entry"):
-        link = entry.find(f"{ATOM}link[@rel='alternate']")
-        url = link.get("href") if link is not None else None
-        title = clean_text(_text(entry.find(f"{ATOM}title")))
-        if not url or not title:
-            continue
-        summary = clean_text(_text(entry.find(f"{ATOM}content")) or _text(entry.find(f"{ATOM}summary")))
-        published = None
-        if raw := _text(entry.find(f"{ATOM}published")):
-            try:
-                published = datetime.fromisoformat(raw)
-            except ValueError:
-                published = None
-        posts.append(
-            Post(
-                source=SourceName.PRODUCTHUNT,
-                url=url,
-                canonical_url=canonical_url(url),
-                title=title,
-                text=f"{title}\n\n{summary}".strip(),
-                author_handle=clean_text(_text(entry.find(f"{ATOM}author/{ATOM}name"))) or None,
-                published_at=published,
-                kind="launch",
-                tier="atom_feed",
-            )
-        )
-    return posts
 
 
 def parse_trends_rss(xml: str) -> list[Post]:
@@ -118,13 +85,6 @@ class ProductHuntClient(SourceClient):
                 )
             )
         return posts[:limit]
-
-    async def recent_launches(self, category: str | None = None) -> list[Post]:
-        params = {"category": category} if category else None
-        res = await self.fetcher.get(
-            "https://www.producthunt.com/feed", source=self.name, params=params, cache_ttl_s=6 * 3600
-        )
-        return parse_producthunt_atom(res.text) if res.status == 200 else []
 
 
 class TrendsClient(SourceClient):

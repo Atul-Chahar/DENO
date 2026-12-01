@@ -1,4 +1,4 @@
-"""The Rulebook (docs/14, docs/18 phase G): every rule in the playbooks and styles as a strikeable line.
+"""The Rulebook (docs/18 phase G): every rule in the playbooks and styles as a strikeable line.
 
 A rule is one bullet line. Its id is the document slug plus a short hash of the text, so it survives reordering.
 Core rules (the render contract, licences, honesty about facts) can't be struck: they keep renders working and

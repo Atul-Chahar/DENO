@@ -1,4 +1,4 @@
-"""Vercel deploy plumbing (docs/15): cron auth, the Vercel Queues runner and subscriber, web search.
+"""Vercel deploy plumbing: cron auth, the Vercel Queues runner and subscriber, web search.
 No network access."""
 
 from __future__ import annotations

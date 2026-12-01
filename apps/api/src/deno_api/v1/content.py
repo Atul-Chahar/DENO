@@ -1,4 +1,4 @@
-"""Voice, Story Bank, content plans, drafts, gates and communities (Phase 10 surface)."""
+"""Voice, Story Bank, content plans, drafts, gates and communities."""
 
 from __future__ import annotations
 

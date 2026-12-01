@@ -1,6 +1,6 @@
 name: source-probe
 
-# Nightly live smoke test of every keyless source (docs/08 Phase 5). Non-blocking:
+# Nightly live smoke test of every keyless source. Non-blocking:
 # a failure opens an alert (red run), it never gates merges.
 on:
   schedule: [{ cron: "17 4 * * *" }]

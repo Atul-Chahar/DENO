@@ -1,6 +1,6 @@
 # Supabase setup (hosted project)
 
-Auth is Supabase Auth on a hosted project (ADR-003). Nothing Supabase runs locally — no Docker, no `supabase start`. Use one project for development and a separate one for production.
+Auth is Supabase Auth on a hosted project. Nothing Supabase runs locally — no Docker, no `supabase start`. Use one project for development and a separate one for production.
 
 ## 1. Keys → env vars
 
@@ -34,7 +34,7 @@ Dashboard → **Authentication**:
 - **JWT Keys**: new projects use asymmetric signing keys by default; keep that. (Legacy HS256 projects: set `SUPABASE_LEGACY_JWT_SECRET` on the API only.)
 - **Emails → SMTP**: **required before launch.** With *Confirm email* on, every sign-up needs an email, and the built-in sender only allows a few emails an hour. Set up custom SMTP (Resend or Postmark free tiers; verify your sending domain with SPF/DKIM), then raise **Rate Limits → emails sent per hour**.
 - **Multi-Factor → TOTP (App Authenticator)**: enabled. Users enrol under Account → Security. Once a user has a verified factor, a password-only session (`aal1`) is sent to `/auth/mfa` by the web app and gets `403 mfa_required` from the API, which reads `auth.mfa_factors` directly.
-- **Attack Protection → Captcha**: Cloudflare Turnstile before launch (needs the widget added to the auth form; planned in Phase 3).
+- **Attack Protection → Captcha**: Cloudflare Turnstile before launch (needs the widget added to the auth form; not built yet).
 
 ## 3. How the flows land in the app
 

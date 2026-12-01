@@ -1,4 +1,4 @@
-"""Model router (ADR-008): roles → configured chat models, with timeouts, fallbacks and the shared NIM limiter.
+"""Model router: roles → configured chat models, with timeouts, fallbacks and the shared NIM limiter.
 
 Switching provider is configuration only: ``LLM_PROVIDER`` + ``LLM_MODEL_*`` + base URL/key.
 Structured output always goes through ``with_structured_output(PydanticModel)`` — never regex JSON.

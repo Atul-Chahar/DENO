@@ -1,4 +1,4 @@
-"""Langfuse tracing (ADR-013). Enabled when LANGFUSE_PUBLIC_KEY + LANGFUSE_SECRET_KEY are set."""
+"""Langfuse tracing. Enabled when LANGFUSE_PUBLIC_KEY + LANGFUSE_SECRET_KEY are set."""
 
 from __future__ import annotations
 

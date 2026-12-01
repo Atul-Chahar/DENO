@@ -18,7 +18,7 @@ log = get_logger(__name__)
 
 
 def register_runners() -> None:
-    # The validation graph registers itself as the runner when its package is installed (Phase 8).
+    # The validation graph registers itself as the runner when its package is installed.
     try:
         from deno_graphs.validation.runner import register as register_graph
     except ImportError:

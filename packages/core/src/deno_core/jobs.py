@@ -1,9 +1,9 @@
 """Background job contract shared by the API (enqueues) and whatever executes the job.
 
-- Production (docs/15): TASK_RUNNER=vercel_queue. Each graph run is one Vercel Queues message on the
+- Production: TASK_RUNNER=vercel_queue. Each graph run is one Vercel Queues message on the
   ``graph-runs`` topic; a push subscriber (``deno_api.queue_worker``) executes it. A delivery that
   fails or runs out of time is redelivered and the graph resumes from its LangGraph checkpoint.
-- Local development: taskiq on Valkey Streams (ADR-004) and a worker process.
+- Local development: taskiq on Valkey Streams and a worker process.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ TASK_VALIDATION_RUN = "validation.run"
 TASK_CONTENT_PLAN = "content.plan"
 TASK_PURGE_SCRAPED_TEXT = "maintenance.purge_scraped_text"
 TASK_REQUEUE_STALE_RUNS = "maintenance.requeue_stale_runs"
-# The Vercel Queues topic graph runs travel on (docs/15).
+# The Vercel Queues topic graph runs travel on.
 GRAPH_RUNS_TOPIC = "graph-runs"
 
 # Longest a job may run before another worker re-claims it (validation p95 target is 4 min).
@@ -68,7 +68,7 @@ async def enqueue(task_name: str, broker: AsyncBroker | None = None, **kwargs: A
     """Send a job by name (the API never imports worker code). Returns the job id.
 
     With TASK_RUNNER=vercel_queue the job is a Vercel Queues message instead, executed by a push
-    subscriber function, so no worker has to stay running (docs/15). The idempotency key makes a
+    subscriber function, so no worker has to stay running. The idempotency key makes a
     double submit of the same run one message.
     """
     settings = get_settings()

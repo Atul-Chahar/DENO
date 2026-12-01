@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from functools import lru_cache
 from typing import Any
 
@@ -45,10 +43,3 @@ def get_engine() -> AsyncEngine:
 @lru_cache(maxsize=1)
 def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
     return async_sessionmaker(get_engine(), expire_on_commit=False)
-
-
-@asynccontextmanager
-async def session_scope(maker: async_sessionmaker[AsyncSession] | None = None) -> AsyncIterator[AsyncSession]:
-    """One transaction: commit on success, roll back on error."""
-    async with (maker or get_sessionmaker())() as session, session.begin():
-        yield session

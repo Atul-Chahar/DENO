@@ -46,16 +46,6 @@ class AnalystOutput(BaseModel):
     claims: list[DraftClaim]
 
 
-class Judgement(BaseModel):
-    pair_id: str
-    entailed: bool
-    score: float = Field(ge=0, le=1)
-
-
-class Judgements(BaseModel):
-    judgements: list[Judgement]
-
-
 class Issue(BaseModel):
     claim_id: str
     problem: str

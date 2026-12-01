@@ -1,4 +1,4 @@
-"""The validation StateGraph (docs/08 Phase 8).
+"""The validation StateGraph.
 
 intake ─► perspective_planner ─► query_planner ─► [Send] collect×source ─► ingest ─► coverage_check
   ├─(sources failed, or a near miss; once)─► broaden ─► [Send] collect×failed/thin source ─► ingest ─► …

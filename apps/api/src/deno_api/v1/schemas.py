@@ -228,11 +228,6 @@ class ReportOut(BaseModel):
 # ---- account ----------------------------------------------------------------------
 
 
-NOTIFICATION_KEYS = ("verdict_ready", "draft_ready", "rule_changed", "ban_risk", "weekly_digest", "product_updates")
-VOICE_PRESETS = ("terse_engineer", "build_in_public", "dry_humour", "data_first", "storyteller")
-FOUNDER_ROLES = ("solo_founder", "co_founder", "indie_hacker", "founding_marketer")
-
-
 class Handle(BaseModel):
     platform: Literal["reddit", "x", "linkedin", "hn"]
     handle: CleanText = Field(min_length=2, max_length=120, pattern=r"^[^\s\x00-\x1f\x7f-\x9f]+$")
