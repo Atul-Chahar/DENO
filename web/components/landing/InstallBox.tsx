@@ -10,6 +10,7 @@ import {
   INSTALL_CMD_POSTS,
   INSTALL_CMD_POSTS_WIN,
   INSTALL_CMD_WIN,
+  WIN_COPY_NOTE,
   MCP_URL,
   SETUP_PROMPT,
   VSCODE_INSTALL_URL,
@@ -84,6 +85,7 @@ export function InstallBox({ id }: { id?: string }) {
               <code>{cmd}</code>
               <CopyButton text={cmd} label="Copy" done="Copied ✓" className="btn" chime />
             </div>
+            {tab === 'win' && <p className="m-fine">{WIN_COPY_NOTE}</p>}
             <div className="m-install__opts">
               <div className="m-install__mode" role="group" aria-label="What to install">
                 <button type="button" aria-pressed={!postsOnly} onClick={() => { if (postsOnly) play('tick'); setPostsOnly(false); }}>Video and posts</button>

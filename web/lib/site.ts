@@ -10,6 +10,9 @@ export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? 'hello@den
 /** The one-line installers (web/public/install.sh and install.ps1). */
 export const INSTALL_CMD = `curl -fsSL ${SITE_URL}/install.sh | bash`;
 export const INSTALL_CMD_WIN = `irm ${SITE_URL}/install.ps1 | iex`;
+/** Ad blockers (uBlock Origin's ClickFix filter) block sites from copying `irm … | iex`; copying by hand still works. */
+export const WIN_COPY_NOTE =
+  'If a browser extension such as uBlock Origin blocks the Copy button, select the line with your mouse and press Ctrl+C.';
 export const INSTALL_CMD_POSTS = `curl -fsSL ${SITE_URL}/install.sh | bash -s -- --posts-only`;
 export const INSTALL_CMD_POSTS_WIN = `$env:DENO_POSTS_ONLY="1"; irm ${SITE_URL}/install.ps1 | iex`;
 

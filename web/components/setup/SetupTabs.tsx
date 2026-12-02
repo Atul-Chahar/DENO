@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import { CodeBlock } from '@/components/setup/CodeBlock';
 import { play } from '@/lib/sound';
-import { CURSOR_INSTALL_URL, INSTALL_CMD, INSTALL_CMD_POSTS, INSTALL_CMD_WIN, MCP_URL, PLUGIN_REPO, VSCODE_INSTALL_URL } from '@/lib/site';
+import { CURSOR_INSTALL_URL, INSTALL_CMD, INSTALL_CMD_POSTS, INSTALL_CMD_WIN, MCP_URL, PLUGIN_REPO, VSCODE_INSTALL_URL, WIN_COPY_NOTE } from '@/lib/site';
 
 const APPS = [
   { id: 'code', label: 'Claude Code' },
@@ -68,6 +68,7 @@ export function SetupTabs({ initial = 'code' }: { initial?: AppId }) {
             <CodeBlock code={INSTALL_CMD} />
             <p className="m-mono">Windows PowerShell</p>
             <CodeBlock code={INSTALL_CMD_WIN} />
+            <p className="m-fine">{WIN_COPY_NOTE}</p>
             <p>Then open Claude Code, type <span className="m-inline">/mcp</span>, pick <strong>deno</strong> and choose <strong>Authenticate</strong>.</p>
             <p className="m-fine">
               Only want posts, not video? <span className="m-inline">{INSTALL_CMD_POSTS}</span>. Prefer to type it inside
