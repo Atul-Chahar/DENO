@@ -7,7 +7,7 @@
  */
 
 import { PERSONAS, lengthText, pacingText } from '@/lib/personas';
-import { CONTACT_EMAIL, INSTALL_CMD, INSTALL_CMD_POSTS, INSTALL_CMD_WIN, MCP_URL, PLUGIN_REPO, SITE_URL } from '@/lib/site';
+import { CONTACT_EMAIL, INSTALL_CMD, INSTALL_CMD_POSTS, INSTALL_CMD_WIN, MCP_URL, PLUGIN_REPO, SITE_URL, WIN_COPY_NOTE } from '@/lib/site';
 
 export type Block =
   | { t: 'p'; text: string }
@@ -152,6 +152,7 @@ export const DOCS: DocPage[] = [
       { t: 'code', code: INSTALL_CMD },
       { t: 'p', text: 'On Windows, paste this into PowerShell instead:' },
       { t: 'code', code: INSTALL_CMD_WIN },
+      { t: 'note', text: WIN_COPY_NOTE },
       { t: 'p', text: 'The installer is safe to run again. Each step skips what is already done. [Read the script](/install.sh) before you run it if you like. In order, it:' },
       { t: 'ol', items: [
         'Checks for Claude Code, and offers to install it with Anthropic\'s official installer if it is missing.',
@@ -358,6 +359,7 @@ export const DOCS: DocPage[] = [
       { t: 'code', code: INSTALL_CMD },
       { t: 'p', text: 'On Windows, in PowerShell:' },
       { t: 'code', code: INSTALL_CMD_WIN },
+      { t: 'note', text: WIN_COPY_NOTE },
       { t: 'p', text: 'It adds the plugin, puts the `studio` command on your path, installs the renderer and signs you in. See [Connect Claude Code](/docs/claude-code) for each step, or how to do it by hand.' },
       { t: 'h2', text: 'Optional extras' },
       { t: 'ul', items: [

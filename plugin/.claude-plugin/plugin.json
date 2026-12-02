@@ -1,7 +1,7 @@
 {
   "name": "deno-studio",
   "displayName": "Deno Studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Make launch videos, reels, carousels and posts from your validated idea: Deno's founder context, playbooks, licensed media and anti-slop gates, rendered on your machine and reviewed frame by frame on your Deno dashboard.",
   "author": {
     "name": "Deno",
