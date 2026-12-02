@@ -44,7 +44,7 @@ class CountingLimiter:
 
 async def test_nim_embedder_batches_and_rate_limits(monkeypatch: pytest.MonkeyPatch) -> None:
     limiter = CountingLimiter()
-    embedder = NimEmbedder(api_key="k", model="m", base_url="http://nim.invalid/v1", limiter=limiter)
+    embedder = NimEmbedder(api_key="k", model="m", base_url="http://nim.invalid/v1", limiter=limiter, dim=1)
 
     class Fake:
         async def aembed_documents(self, texts: list[str]) -> list[list[float]]:
@@ -58,6 +58,18 @@ async def test_nim_embedder_batches_and_rate_limits(monkeypatch: pytest.MonkeyPa
     assert len(out) == 70 and limiter.calls == 3  # batches of 32
     await embedder.embed_query("q")
     assert limiter.calls == 4
+
+
+async def test_nim_embedder_rejects_wrong_dimension() -> None:
+    embedder = NimEmbedder(api_key="k", model="m", base_url="http://nim.invalid/v1", dim=2048)
+
+    class Fake:
+        async def aembed_documents(self, texts: list[str]) -> list[list[float]]:
+            return [[0.0] * 1024 for _ in texts]
+
+    embedder._client = Fake()  # type: ignore[assignment]
+    with pytest.raises(ValueError, match="returned 1024 dimensions; the index needs 2048"):
+        await embedder.embed_documents(["a"])
 
 
 async def test_nim_reranker_maps_indices(monkeypatch: pytest.MonkeyPatch) -> None:

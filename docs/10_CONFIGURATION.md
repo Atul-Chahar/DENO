@@ -57,7 +57,7 @@ Legend for the **Prod** column: 🔒 = a secret Vercel env var, `—` = not set 
 | `LLM_THINKING_ROLES` | empty | — | Roles that keep Nemotron "thinking" on (about 10× slower), e.g. `judge` |
 | `LLM_RUN_TOKEN_BUDGET` | `400000` | — | Hard stop per validation run |
 | `LLM_USD_PER_MTOK_INPUT` / `_OUTPUT` | `0` | — | Cost accounting; NIM trial keys are free |
-| `EMBED_MODEL` | `nvidia/nemotron-3-embed-1b` | — | 2048-d embeddings (stored as `halfvec`) |
+| `EMBED_MODEL` | `nvidia/nemotron-3.5-embed-1b` | — | 2048-d embeddings (stored as `halfvec`) |
 | `RERANK_MODEL` | `nvidia/llama-nemotron-rerank-vl-1b-v2` | — | Reranker for retrieval |
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | empty | — | LLM tracing (optional) |
 | `LANGFUSE_HOST` | `https://cloud.langfuse.com` | — | |

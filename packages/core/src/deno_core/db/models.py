@@ -38,7 +38,7 @@ from deno_core.db.enums import (
     VerdictKind,
 )
 
-EMBEDDING_DIM = 2048  # nvidia/nemotron-3-embed-1b; halfvec because HNSW on `vector` caps at 2000
+EMBEDDING_DIM = 2048  # nvidia/nemotron-3.5-embed-1b; halfvec because HNSW on `vector` caps at 2000
 
 
 def enum_col(enum: type[StrEnum]) -> sa.Enum:

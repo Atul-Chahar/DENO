@@ -60,13 +60,23 @@ class NimEmbedder:
         self._client = NVIDIAEmbeddings(model=model, api_key=api_key, base_url=base_url, truncate="END")
         self._limiter = limiter or NullLimiter()
         self.dim = dim
+        self._model = model
+
+    def _checked(self, vectors: list[list[float]]) -> list[list[float]]:
+        """The DB column is halfvec(dim): a model that returns another size must fail here, by name."""
+        for v in vectors:
+            if len(v) != self.dim:
+                raise ValueError(
+                    f"Embedding model {self._model} returned {len(v)} dimensions; the index needs {self.dim}."
+                )
+        return vectors
 
     async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
         out: list[list[float]] = []
         for start in range(0, len(texts), EMBED_BATCH):
             await self._limiter.acquire()
             try:
-                out.extend(await self._client.aembed_documents(list(texts[start : start + EMBED_BATCH])))
+                out.extend(self._checked(await self._client.aembed_documents(list(texts[start : start + EMBED_BATCH]))))
             except Exception as exc:
                 _raise_nim(exc)
         return out
@@ -74,7 +84,7 @@ class NimEmbedder:
     async def embed_query(self, text: str) -> list[float]:
         await self._limiter.acquire()
         try:
-            return await self._client.aembed_query(text)
+            return self._checked([await self._client.aembed_query(text)])[0]
         except Exception as exc:
             _raise_nim(exc)
 
@@ -84,7 +94,11 @@ class NimEmbedder:
         for start in range(0, len(texts), EMBED_BATCH):
             await self._limiter.acquire()
             try:
-                out.extend(await self._client._aembed(list(texts[start : start + EMBED_BATCH]), model_type="query"))
+                out.extend(
+                    self._checked(
+                        await self._client._aembed(list(texts[start : start + EMBED_BATCH]), model_type="query")
+                    )
+                )
             except Exception as exc:
                 _raise_nim(exc)
         return out
