@@ -20,7 +20,7 @@ for YouTubers, marketers, founders and personal brands. Research behind it: `rep
 plan.md` (gitignored notes in `research_notes/`), competitor skills summary in `docs/reference/competitor_skills.md`.
 Design rules: `DESIGN.md` (flat colours, no gradients, Geist, real video in every section, honest pricing).
 
-**Built (all checks green: ruff, format, mypy, 411 unit tests, build_plugin --check, kit tests 35/36 with the
+**Built (all checks green: ruff, format, mypy, 409 unit tests, build_plugin --check, kit tests 35/36 with the
 known Windows chmod failure, web tsc + eslint, `next build`):**
 - **Kit** (`plugin/kit/lib/research.mjs`, tests in `test/research.test.mjs`): `studio viral <niche> [--shorts]`
   (yt-dlp search, YouTube's under-4-minutes filter, ranked by views, title patterns), `studio study <link>… |
