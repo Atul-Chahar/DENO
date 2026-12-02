@@ -332,18 +332,6 @@ function IntakeScreen({
 
   useEffect(() => () => abort.current?.abort(), []);
 
-  // "Run again" from the verdict screen: take the request once and start the run.
-  useEffect(() => {
-    if (!rerun || running) return;
-    onRerunTaken();
-    void Promise.resolve().then(() => {
-      setIdea(rerun.idea);
-      setHandle('');
-      return start(rerun.idea, rerun.id);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- start is recreated each render; run once per request
-  }, [rerun]);
-
   async function removeProject(id: string) {
     setDeleting(true);
     try {
@@ -544,6 +532,18 @@ function IntakeScreen({
       setRunning(false);
     }
   }
+
+  // "Run again" from the verdict screen: take the request once and start the run.
+  useEffect(() => {
+    if (!rerun || running) return;
+    onRerunTaken();
+    void Promise.resolve().then(() => {
+      setIdea(rerun.idea);
+      setHandle('');
+      return start(rerun.idea, rerun.id);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- start is recreated each render; run once per request
+  }, [rerun]);
 
   return (
     <div className="dv-split wide dv-fade">
