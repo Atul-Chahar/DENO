@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { BrandMark } from '@/components/v2/Chrome';
+import { Icon } from '@/components/v2/icons';
+import { BRAND } from '@/lib/v2/content';
 import { ErrorNotice } from './ErrorNotice';
+
+const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
 
 type Pending = { clientName: string; redirectHost: string; scopes: string[]; email: string | null };
 
 const SCOPE_TEXT: Record<string, string> = {
-  openid: 'Confirm it’s you',
+  openid: 'Confirm it is you',
   email: 'See your email address',
   profile: 'See your name',
 };
@@ -68,68 +75,46 @@ export function OAuthConsent({ authorizationId }: { authorizationId: string }) {
   }
 
   return (
-    <div className="auth-shell">
-      <div className="auth-frame">
-        <div className="auth-topbar">
-          <a href="/" className="brand brand--sm">
-            <span className="brand__word">deno</span>
-            <span className="brand__chip">GTM</span>
-          </a>
-          <form action="/auth/signout" method="post">
-            <button type="submit" className="mono-plain auth-linklike auth-topbar__back">← Use a different account</button>
-          </form>
-        </div>
+    <div className={`v2 v2-auth ${sans.variable} ${mono.variable}`}>
+      <header className="a-top">
+        <a className="v-logo" href="/"><BrandMark size={26} id="consent" />{BRAND}</a>
+        <form action="/auth/signout" method="post">
+          <button type="submit" className="a-switch">Use a different account</button>
+        </form>
+      </header>
 
-        <div className="auth-grid">
-          <div className="auth-col">
-            <div className="auth-heading">
-              <span className="tag tag--green">Connect</span>
-              <h1 className="display auth-heading__title">
-                {pending ? `${pending.clientName} wants to use your Deno account.` : 'Checking the request…'}
-              </h1>
-              {pending && (
-                <p className="prose auth-heading__sub">
-                  It will be able to list your ideas, start validations, read your reports and use your founder
-                  context to write content{pending.email ? ` as ${pending.email}` : ''}. Everything it makes shows up
-                  on your Deno dashboard. You can disconnect it any time from {pending.clientName}.
-                </p>
-              )}
+      <main className="a-grid a-grid--one">
+        <section className="a-card a-consent" aria-labelledby="consent-title">
+          <span className="v-eyebrow">Connect your AI</span>
+          <h1 id="consent-title" className="v-h2">
+            {pending ? `${pending.clientName} wants to use your ${BRAND} account.` : 'Checking the request…'}
+          </h1>
+          {pending && (
+            <p className="a-sub">
+              It will be able to read your projects and brand, use the Studio playbooks and media search, and save
+              videos, images and drafts to your library{pending.email ? ` as ${pending.email}` : ''}. Everything it
+              makes shows up on your dashboard. You can disconnect it any time from {pending.clientName}.
+            </p>
+          )}
+          {pending && pending.scopes.length > 0 && (
+            <ul className="a-scopes">
+              {pending.scopes.map((s) => (
+                <li key={s}><Icon name="check" size={14} stroke={2.5} />{SCOPE_TEXT[s] ?? s}</li>
+              ))}
+            </ul>
+          )}
+          {pending && <p className="v-small">You will be sent back to <b>{pending.redirectHost}</b>.</p>}
+
+          <ErrorNotice message={error} nonce={nonce} />
+
+          {pending && (
+            <div className="a-actions">
+              <button type="button" className="v-btn v-btn--primary v-btn--lg v-btn--block" disabled={busy} onClick={() => void decide(true)}>Allow</button>
+              <button type="button" className="v-btn v-btn--secondary v-btn--lg v-btn--block" disabled={busy} onClick={() => void decide(false)}>Deny</button>
             </div>
-
-            {pending && pending.scopes.length > 0 && (
-              <ul className="prose" style={{ marginBottom: 16 }}>
-                {pending.scopes.map((s) => (
-                  <li key={s}>{SCOPE_TEXT[s] ?? s}</li>
-                ))}
-              </ul>
-            )}
-            {pending && (
-              <p className="prose auth-heading__sub" style={{ marginBottom: 16 }}>
-                You’ll be sent back to <b>{pending.redirectHost}</b>.
-              </p>
-            )}
-
-            <ErrorNotice message={error} nonce={nonce} />
-
-            {pending && (
-              <div style={{ display: 'grid', gap: 12 }}>
-                <button
-                  type="button"
-                  className="btn btn--lime btn--block btn--raised"
-                  style={{ fontSize: 16, padding: 16 }}
-                  disabled={busy}
-                  onClick={() => void decide(true)}
-                >
-                  Allow
-                </button>
-                <button type="button" className="btn btn--block" disabled={busy} onClick={() => void decide(false)}>
-                  Deny
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+          )}
+        </section>
+      </main>
     </div>
   );
 }

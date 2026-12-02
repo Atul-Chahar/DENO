@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { BrandMark } from '@/components/v2/Chrome';
+import { BRAND } from '@/lib/v2/content';
 
 /** The Studio pages' frame: brand, back link and the Library / Rulebook tabs (docs/18). */
 export function StudioShell({ active, children, right }: { active: 'library' | 'rulebook' | 'review'; children: ReactNode; right?: ReactNode }) {
@@ -7,9 +9,9 @@ export function StudioShell({ active, children, right }: { active: 'library' | '
       <div className="dv-frame">
         <div className="dv-top">
           <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-            <a href="/app" className="dv-brand">
-              <span className="dv-brand-word">deno</span>
-              <span className="dv-brand-chip">GTM</span>
+            <a href="/app/home" className="dv-brand">
+              <BrandMark size={22} id="b7" />
+              <span className="dv-brand-word" style={{ fontFamily: "inherit", fontStyle: "normal", fontWeight: 600, letterSpacing: "-0.02em" }}>{BRAND}</span>
             </a>
             <a href="/app/home" className="dv-back">← HOME</a>
           </div>

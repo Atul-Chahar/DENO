@@ -1,3 +1,5 @@
+import { BrandMark } from '@/components/v2/Chrome';
+import { BRAND } from '@/lib/v2/content';
 export function SiteFooter() {
   return (
     <footer id="trust" className="site-footer slab m-flat">
@@ -5,8 +7,8 @@ export function SiteFooter() {
         <div className="site-footer__grid">
           <div>
             <div className="brand" style={{ marginBottom: 14 }}>
-              <span className="brand__word" style={{ color: 'var(--on-dark)' }}>deno</span>
-              <span className="brand__chip">GTM</span>
+              <BrandMark size={22} id="b2" />
+              <span className="brand__word" style={{ color: 'var(--on-dark)', fontFamily: 'inherit', fontStyle: 'normal', fontWeight: 600, letterSpacing: '-0.02em' }}>{BRAND}</span>
             </div>
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--on-dark-soft)', maxWidth: 240 }}>
               Marketing content your AI edits, grounded in real evidence.
@@ -15,10 +17,10 @@ export function SiteFooter() {
           <div className="site-footer__col">
             <div className="display site-footer__heading">Product</div>
             <a href="/#how">How it works</a>
-            <a href="/#make">Studio</a>
+            <a href="/#recipes">Recipes</a>
             <a href="/videos">Video gallery</a>
-            <a href="/#proof">Idea validation</a>
-            <a href="/pricing">Pricing</a>
+            <a href="/#viral">Find viral content</a>
+            <a href="/#pricing">Pricing</a>
           </div>
           <div className="site-footer__col">
             <div className="display site-footer__heading">Docs</div>

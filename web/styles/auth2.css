@@ -60,3 +60,9 @@
 .v2-auth .notice { display: flex; align-items: flex-start; gap: 10px; margin: 0 !important; padding: 12px 14px; border: 0; border-radius: 12px; background: #FBEAE8; color: #8F2A21; font-size: 14px; box-shadow: none; }
 .v2-auth .notice[hidden] { display: none; }
 .v2-auth .notice__tag { display: none; }
+.a-grid--one { grid-template-columns: minmax(0, 560px); justify-content: center; }
+.a-scopes { display: grid; gap: 8px; margin: 4px 0; }
+.a-scopes li { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 15px; }
+.a-scopes svg { color: var(--success); }
+.a-actions { display: grid; gap: 10px; margin-top: 6px; }
+.a-actions .v-btn { border-radius: 14px; }

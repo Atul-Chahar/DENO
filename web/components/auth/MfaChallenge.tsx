@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { ErrorNotice } from './ErrorNotice';
+import { BrandMark } from '@/components/v2/Chrome';
+import { BRAND } from '@/lib/v2/content';
 
 /** Second login step for accounts with an authenticator app, built from the auth screen's components. */
 export function MfaChallenge({ next }: { next: string }) {
@@ -45,8 +47,8 @@ export function MfaChallenge({ next }: { next: string }) {
       <div className="auth-frame">
         <div className="auth-topbar">
           <a href="/" className="brand brand--sm">
-            <span className="brand__word">deno</span>
-            <span className="brand__chip">GTM</span>
+            <BrandMark size={22} id="b0" />
+            <span className="brand__word" style={{ fontFamily: "inherit", fontStyle: "normal", fontWeight: 600, letterSpacing: "-0.02em" }}>{BRAND}</span>
           </a>
           <form action="/auth/signout" method="post">
             <button type="submit" className="mono-plain auth-linklike auth-topbar__back">← Use a different account</button>

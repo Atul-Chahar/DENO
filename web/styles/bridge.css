@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Bridge: re-themes the older pages (docs, video gallery, studio library and review, account, legal, auth
+   helpers) to the new look (DESIGN.md) until each is rebuilt: Geist instead of serif + mono, the new neutrals,
+   no lime, hairline borders instead of 1.5px ink rules, rounded controls, no offset shadows.
+   Loaded after base.css in the marketing, workspace and auth layouts. The new pages don't use it.
+   ========================================================================== */
+
+:root {
+  --paper: #FBFAF8;
+  --paper-2: #EEEDE8;
+  --shell: #F6F5F2;
+  --ink: #161615;
+  --ink-2: #2B2B29;
+  --ink-3: #55544F;
+  --muted: #6E6D68;
+  --muted-2: #8F8E89;
+  /* "lime" was the old accent: fills, tags and text on dark panels. Now a soft lavender-grey. */
+  --lime: #E6E6F9;
+  --green: #2F8A45;
+  --green-soft: #E3F1E6;
+  --rule: 1px solid rgba(22, 22, 21, .14);
+  --hair: 1px solid rgba(22, 22, 21, .10);
+  --serif: var(--font-geist-sans), -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --sans: var(--font-geist-sans), -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+body { background: var(--shell); -webkit-font-smoothing: antialiased; }
+
+/* Headings were a display serif; now the same grotesk, tight and heavier. */
+.display, .dv-h1, .m-h1, .m-h2 { font-family: var(--sans); font-style: normal; font-weight: 600; letter-spacing: -0.035em; }
+
+/* Brand: the new mark sits next to the word, so the word is small and plain. */
+.brand, .dv-brand { align-items: center; gap: 8px; }
+.brand__word, .dv-brand-word { font-family: var(--sans) !important; font-style: normal !important; font-size: 1.125rem !important; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.brand__chip, .dv-brand-chip { background: var(--paper-2); color: var(--ink-3); border: 0; border-radius: 6px; margin-top: 0; }
+
+/* Buttons: rounded, hairline, black primary, no offset shadows. */
+.btn, .dv-btn { border-radius: 12px; border-width: 1px; border-color: rgba(22, 22, 21, .18); font-weight: 500; }
+.btn--lime, .dv-btn.lime { background: #161615; color: #fff; border-color: #161615; }
+.btn--lime:hover, .dv-btn.lime:hover:not(:disabled) { background: #2B2B29; color: #fff; }
+.btn--ink { background: #161615; color: #fff; }
+.btn--ink:hover, .dv-btn.ink:hover:not(:disabled) { background: #2B2B29; color: #fff; }
+.btn--ghost:hover, .dv-btn.ghost:hover:not(:disabled) { background: var(--paper-2); color: var(--ink); }
+.btn--raised, .btn--raised:hover, .btn--raised:disabled, .dv-btn.lime, .dv-btn.lime:hover:not(:disabled) { box-shadow: none; transform: none; }
+.m-code .btn { background: #fff; border-color: #fff; color: #161615; }
+
+/* Tags and inputs. */
+.tag { border-radius: 999px; border-width: 1px; }
+.tag--ink { color: #fff; }
+.input, input.input, textarea.input, select.input { border-radius: 12px; border-width: 1px; border-color: rgba(22, 22, 21, .18); }
+.input:focus { box-shadow: 0 0 0 3px rgba(22, 22, 21, .08); }
+
+/* "Say this" boxes and other soft fills were peach. */
+:root { --peach: #F1F0EC; --amber-soft: #F6F1DF; }

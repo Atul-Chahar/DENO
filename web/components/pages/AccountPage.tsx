@@ -12,6 +12,8 @@ import {
   type VoiceSample,
 } from '@/lib/api';
 import { createClient } from '@/lib/supabase/client';
+import { BrandMark } from '@/components/v2/Chrome';
+import { BRAND } from '@/lib/v2/content';
 
 type Tab = 'profile' | 'voice' | 'billing' | 'checkout' | 'notif' | 'security' | 'apps' | 'data';
 
@@ -145,11 +147,11 @@ export function AccountPage() {
       <div className="dv-frame">
         <div className="dv-top">
           <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-            <a href="/app" className="dv-brand">
-              <span className="dv-brand-word">deno</span>
-              <span className="dv-brand-chip">GTM</span>
+            <a href="/app/home" className="dv-brand">
+              <BrandMark size={22} id="b4" />
+              <span className="dv-brand-word" style={{ fontFamily: "inherit", fontStyle: "normal", fontWeight: 600, letterSpacing: "-0.02em" }}>{BRAND}</span>
             </a>
-            <a href="/app" className="dv-back">← WORKSPACE</a>
+            <a href="/app/home" className="dv-back">← HOME</a>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
             <span className="dv-pill" style={{ background: pro ? 'var(--lime)' : 'transparent', borderWidth: 1.5 }}>{pro ? 'PRO' : 'FREE PLAN'}</span>

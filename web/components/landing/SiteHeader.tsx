@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { BrandMark } from '@/components/v2/Chrome';
+import { BRAND } from '@/lib/v2/content';
 
 type Section = 'home' | 'pricing' | 'docs' | 'videos';
 
@@ -20,16 +22,16 @@ export function SiteHeader({ active = 'home' }: { active?: Section }) {
   return (
     <header className="site-header" id="top">
       <div className="site-header__row">
-        <a href="/" className="brand" aria-label="Deno home">
-          <span className="brand__word">deno</span>
-          <span className="brand__chip">GTM</span>
+        <a href="/" className="brand" aria-label="Home">
+          <BrandMark size={22} id="b3" />
+          <span className="brand__word" style={{ fontFamily: "inherit", fontStyle: "normal", fontWeight: 600, letterSpacing: "-0.02em" }}>{BRAND}</span>
         </a>
 
         <nav className="site-nav" aria-label="Main">
           <a href="/#how" className="site-nav__link">How it works</a>
-          <a href="/#make" className="site-nav__link">What you can make</a>
+          <a href="/#recipes" className="site-nav__link">What you can make</a>
           <a href="/videos" className="site-nav__link" aria-current={active === 'videos' ? 'page' : undefined}>Videos</a>
-          <a href="/pricing" className="site-nav__link" aria-current={active === 'pricing' ? 'page' : undefined}>Pricing</a>
+          <a href="/#pricing" className="site-nav__link" aria-current={active === 'pricing' ? 'page' : undefined}>Pricing</a>
           <a href="/docs" className="site-nav__link" aria-current={active === 'docs' ? 'page' : undefined}>Docs</a>
         </nav>
 

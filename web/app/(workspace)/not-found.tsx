@@ -9,7 +9,7 @@ export default function NotFound() {
           <div className="dv-serif" style={{ fontSize: 'clamp(80px,12vw,168px)', lineHeight: 0.85, color: 'var(--red-ink)', margin: '22px 0 10px' }}>KILL</div>
           <p className="dv-lede" style={{ fontSize: 16, marginBottom: 22, maxWidth: 440 }}>This page doesn&apos;t exist. We checked, and we don&apos;t guess.</p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <a href="/app" className="dv-btn lime">Pivot to workspace →</a>
+            <a href="/app/home" className="dv-btn lime">Back to your studio →</a>
             <a href="/" className="dv-btn ghost">Home</a>
           </div>
         </div>

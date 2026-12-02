@@ -18,7 +18,7 @@ export default async function OAuthConsentPage({ searchParams }: { searchParams:
   const params = await searchParams;
   const raw = Array.isArray(params.authorization_id) ? params.authorization_id[0] : params.authorization_id;
   const authorizationId = raw && /^[A-Za-z0-9_-]{1,200}$/.test(raw) ? raw : null;
-  if (!authorizationId) redirect('/app');
+  if (!authorizationId) redirect('/app/home');
   const here = `/oauth/consent?authorization_id=${encodeURIComponent(authorizationId)}`;
   if (!(await getUserId())) redirect(`/auth?next=${encodeURIComponent(here)}`);
   return <OAuthConsent authorizationId={authorizationId} />;

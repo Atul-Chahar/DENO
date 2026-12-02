@@ -25,7 +25,7 @@ export default function VideosPage() {
           Videos made by talking to an AI.
         </h1>
         <p className="m-hero__sub">
-          A founder describes the video. Their own AI writes it as code and renders it on their computer. Each entry names its format,
+          Someone describes the video. Their own AI writes it as code and renders it on their computer. Each entry names its format,
           and links to the maker&apos;s prompt when they shared one, so you can ask your AI for the same.
         </p>
         <div className="m-hero__actions">

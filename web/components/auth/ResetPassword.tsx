@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { ErrorNotice } from './ErrorNotice';
+import { BrandMark } from '@/components/v2/Chrome';
+import { BRAND } from '@/lib/v2/content';
 
 /** New-password form, built from the auth screen's existing components. */
 export function ResetPassword() {
@@ -29,7 +31,7 @@ export function ResetPassword() {
     const { error: updateError } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (updateError) return showError(updateError.message);
-    router.replace('/app');
+    router.replace('/app/home');
   }
 
   return (
@@ -37,8 +39,8 @@ export function ResetPassword() {
       <div className="auth-frame">
         <div className="auth-topbar">
           <a href="/" className="brand brand--sm">
-            <span className="brand__word">deno</span>
-            <span className="brand__chip">GTM</span>
+            <BrandMark size={22} id="b1" />
+            <span className="brand__word" style={{ fontFamily: "inherit", fontStyle: "normal", fontWeight: 600, letterSpacing: "-0.02em" }}>{BRAND}</span>
           </a>
           <a href="/auth" className="mono-plain auth-topbar__back">← Back to log in</a>
         </div>

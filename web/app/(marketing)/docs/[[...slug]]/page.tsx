@@ -5,6 +5,8 @@ import { DocBlocks } from '@/components/docs/DocBlocks';
 import { DOCS, GROUPS, docHref, findDoc, headingId } from '@/lib/docs/content';
 import { pageMarkdown } from '@/lib/docs/markdown';
 import { TOOLS } from '@/lib/docs/tools';
+import { BrandMark } from '@/components/v2/Chrome';
+import { BRAND } from '@/lib/v2/content';
 
 type Params = Promise<{ slug?: string[] }>;
 
@@ -36,12 +38,13 @@ export default async function DocsPage({ params }: { params: Params }) {
     <>
       <header className="d-top">
         <div className="d-top__row">
-          <a href="/" className="brand" aria-label="Deno home">
-            <span className="brand__word">deno</span>
+          <a href="/" className="brand" aria-label={`${BRAND} home`}>
+            <BrandMark size={22} id="docs" />
+            <span className="brand__word" style={{ fontFamily: 'inherit', fontStyle: 'normal', fontWeight: 600, letterSpacing: '-0.02em' }}>{BRAND}</span>
             <span className="brand__chip">DOCS</span>
           </a>
           <div className="d-top__links">
-            <a href="/pricing">Pricing</a>
+            <a href="/#pricing">Pricing</a>
             <a href="/llms.txt" className="m-inline">llms.txt</a>
             <a href="/app/home" className="btn btn--lime btn--sm">Open dashboard</a>
           </div>
