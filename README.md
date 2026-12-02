@@ -1,6 +1,8 @@
-# Deno — Founder Go-To-Market Workspace
+# Deno Studio (site name: Kinora, working name)
 
-> **"Deno tells you if your idea is worth building — then gives you everything you need to get your first users, for free channels, in your own voice, without getting banned."**
+> **Your Claude makes the video.** Find what is going viral in your niche, study how a creator edits, turn a raw
+> clip of you talking into a finished short, or make a launch film, explainer or story video from one sentence.
+> Rendered on your computer. Pay once, no AI credits.
 
 **Live:** https://deno-web-eight.vercel.app
 
@@ -8,11 +10,22 @@
 
 ## Overview
 
-Deno is a hybrid-architecture founder workspace designed for 2026 platform reality. It addresses the two sequential walls every founder faces:
-1. **Stage 1 (Validation — Free):** An 8-agent adversarial DAG that stress-tests a startup idea, bottom-up sizes the market (TAM/SAM/SOM), identifies competitors with clickable sources, and maps the exact target subreddits and social communities with live rules.
-2. **Stage 2 (Distribution — $20/mo):** A 30-day voice-matched content engine that produces platform-safe posts, hooks, and video scripts. Every single post carries a **Ban Risk Score (0–100)** powered by Peter Yang's 18 anti-slop rules (`petergyang/no-ai-slop`) and Serge Bulaev's 2026 vocabulary density heuristics (`sergebulaev/linkedin-skills`).
+Since December 2026 Deno is an all-round AI video tool for YouTubers, marketers, founders and personal brands
+(docs/17 §"2026-12-03 pivot"). It has three parts:
 
-**Non-negotiable design constraint:** Deno never posts, votes, or messages automatically. A human always reviews and presses send (copy & deep-link).
+1. **The MCP server** (`/mcp` on the API): playbooks, 14 recipes, 8 styles, licensed media search, copy checks,
+   saving versions (with or without a project: videos default to "My videos") and frame-pinned review notes.
+2. **The Claude Code plugin `deno-studio`** and its local **`studio` kit**: renders the film Claude writes, plus
+   `studio viral` (the most-watched videos in a niche), `studio study` (a video or a creator's edit taken apart),
+   `studio trim` (pauses cut out of a talking clip), captions, voice-over, mixing and a local review page.
+3. **The web app**: the homepage (`web/app/(v2)`), sign-in, the dashboard home with "What do you make?" onboarding,
+   the video library and review pages, public docs and the video gallery.
+
+The idea-validation and content-planning engine (LangGraph agents, NVIDIA NIM) is still in the codebase and the
+MCP still exposes it, but it is no longer part of the product's front door (`/app` redirects to `/app/home`).
+
+**Non-negotiable:** Deno never posts for anyone. Other creators' videos are studied for style only and never
+re-hosted or reused in a video.
 
 ---
 

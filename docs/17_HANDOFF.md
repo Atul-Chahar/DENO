@@ -1,6 +1,6 @@
 # 17 — Handoff: where we are and what's next
 
-Last updated **2026-11-17** (more runnable recipes, docs/22 §12). Read this first in a new chat, after `CLAUDE.md`.
+Last updated **2026-12-03** (pivot to an all-round AI video tool, below). Read this first in a new chat, after `CLAUDE.md`.
 Before acting on anything below, re-check it live (`gh pr list`, `git log origin/main`, `vercel env ls`):
 this file can be a few hours stale.
 
@@ -12,6 +12,49 @@ founder context, anti-slop gates, licensed media, a review loop). The **Creation
 and stills: the founder's Claude Code writes the film as HTML/JS, the local `studio` kit (Claude Code plugin
 `deno-studio`) renders it on their machine, and Deno's dashboard reviews it. Docs: 16 (BYO AI), 18 (Studio),
 14 (money), 19 (many users at once).
+
+## 1b. Latest
+### 2026-12-03: pivot to an all-round AI video tool (branch `feat/new-homepage`, local commits, NOT pushed)
+Atul's decision: drop idea validation and content planning from the product's front door; become a video tool
+for YouTubers, marketers, founders and personal brands. Research behind it: `reports/AI video editor competitor
+plan.md` (gitignored notes in `research_notes/`), competitor skills summary in `docs/reference/competitor_skills.md`.
+Design rules: `DESIGN.md` (flat colours, no gradients, Geist, real video in every section, honest pricing).
+
+**Built (all checks green: ruff, format, mypy, 411 unit tests, build_plugin --check, kit tests 35/36 with the
+known Windows chmod failure, web tsc + eslint, `next build`):**
+- **Kit** (`plugin/kit/lib/research.mjs`, tests in `test/research.test.mjs`): `studio viral <niche> [--shorts]`
+  (yt-dlp search, YouTube's under-4-minutes filter, ranked by views, title patterns), `studio study <link>… |
+  --creator <link> --latest 5` (cut pace with merged scene detections, pauses, loudness, colour, Whisper words/min
+  and spoken hook, contact sheet, style profile), `studio trim <video>` (padded jump cuts; ffmpeg 9 safe). Tried
+  live on real YouTube videos. Kit + plugin 0.2.0.
+- **Studio content**: playbooks `research` and `looks` (Billboard, Punch, Sideline, Serif, Spotlight, Collage),
+  skills `research` and `clone`; video/footage skills, plugin preamble and MCP INSTRUCTIONS speak to any creator.
+- **Backend**: `save_video` (MCP) and `POST /studio/versions` take an optional idea; without one the version goes
+  to the person's "My videos" project (`studio_service.default_project_id`, no validation run, no migration).
+  `studio upload` no longer needs `--idea`.
+- **Web**: the new homepage is `/` (`web/app/(v2)/page.tsx`; content and placeholders in `web/lib/v2/content.ts`,
+  real `studio viral` results in `web/lib/v2/viral.ts`). Reels play through Instagram's own embed cropped to the
+  video with an "i" credit (CSP `frame-src` allows instagram.com); three reels that Instagram won't play off-site
+  are marked `blocked`. `/new` → `/`, `/pricing` → `/#pricing`, `/app` and `/welcome` → `/app/home`. New sign-in,
+  MCP consent screen and dashboard home ("What do you make?" saved to Supabase `user_metadata.persona`, persona
+  prompts). `styles/bridge.css` re-themes the older pages (docs, gallery, studio library/review, account). New mark
+  (`app/icon.svg`, `apple-icon.png`, `BrandMark`), OG image `app/(v2)/opengraph-image.png` (has "Kinora" baked in).
+  Docs: video-first Get started + guides `find-viral`, `looks`, `clone`.
+
+**Waiting on Atul (nothing here is decided by me):**
+1. **The name.** "Kinora" is a placeholder: `BRAND` in `web/lib/v2/content.ts`, the OG image, plugin/README.
+   Technical names (`deno` MCP server, `deno-studio` plugin, `deno-api` URLs) are unchanged on purpose.
+2. **Prices** (placeholders in `PRICE`): $49 founding ladder → $79 → $119 → $149, $19/month, India $19, free plan
+   contents. Checkout is not built (Razorpay account needed); every buy button goes to sign-up.
+3. **Next.js security upgrade**: `next build` warns that Next 16.4.1 has a known vulnerability. Not upgraded.
+4. **Push and PR**: commits are local on `feat/new-homepage`. Open a PR against `main` when happy.
+5. Re-run `studio viral` and refresh reel stats (`STATS_DATE`, `VIRAL_DATE`) just before launch.
+
+**Not done / known gaps:** the studio library, review, account and rulebook pages only got the bridge re-theme,
+not a rebuild; Instagram/TikTok creator profiles for `studio study --creator` need `--browser chrome` and were not
+tested; the persona is stored but the MCP does not read it yet; the old `components/workspace/Workspace.tsx`
+validation UI and `lib/plans.ts` are unused by the site now.
+
 
 ## 2. State of `main` (all merged, CI green, deployed)
 | PR | What | Docs |
