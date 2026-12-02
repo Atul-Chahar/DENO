@@ -66,9 +66,17 @@ async function discover() {
   throw new Error(`could not read the authorization server metadata for ${issuer}`);
 }
 
+// The program and arguments that open `url` in the default browser. On Windows this must not go through
+// cmd.exe: `cmd /c start "" <url>` treats every `&` as a command separator, so the sign-in link arrived as
+// `…/authorize?response_type=code` without client_id. rundll32 hands the URL to the browser unparsed.
+export function browserCommand(url, platform = process.platform) {
+  if (platform === 'darwin') return ['open', [url]];
+  if (platform === 'win32') return ['rundll32', ['url.dll,FileProtocolHandler', url]];
+  return ['xdg-open', [url]];
+}
+
 function openBrowser(url) {
-  const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
-  const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+  const [cmd, args] = browserCommand(url);
   try {
     spawn(cmd, args, { stdio: 'ignore', detached: true }).unref();
   } catch {
