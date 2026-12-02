@@ -64,12 +64,13 @@ def get_broker() -> AsyncBroker:
     return build_broker(in_memory=get_settings().environment == "test")
 
 
-async def enqueue(task_name: str, broker: AsyncBroker | None = None, **kwargs: Any) -> str:
+async def enqueue(task_name: str, broker: AsyncBroker | None = None, *, dedupe: str = "", **kwargs: Any) -> str:
     """Send a job by name (the API never imports worker code). Returns the job id.
 
     With TASK_RUNNER=vercel_queue the job is a Vercel Queues message instead, executed by a push
     subscriber function, so no worker has to stay running. The idempotency key makes a
-    double submit of the same run one message.
+    double submit of the same run one message. ``dedupe`` sets a second message for the same run apart
+    (a resume after review): without it Vercel Queues drops it as a duplicate of the first.
     """
     settings = get_settings()
     if broker is None and settings.task_runner == "vercel_queue":
@@ -80,7 +81,7 @@ async def enqueue(task_name: str, broker: AsyncBroker | None = None, **kwargs: A
         if run_id := kwargs.get("run_id") or kwargs.get("plan_id"):
             await join_line(settings, str(run_id))
 
-        key = f"{task_name}:{json.dumps(kwargs, sort_keys=True)}"
+        key = f"{task_name}:{json.dumps(kwargs, sort_keys=True)}{':' + dedupe if dedupe else ''}"
         message_id = await send(GRAPH_RUNS_TOPIC, {"task": task_name, "kwargs": kwargs}, idempotency_key=key)
         return message_id or key
     kicker: AsyncKicker[Any, Any] = AsyncKicker(task_name, broker or get_broker(), {})

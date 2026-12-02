@@ -107,7 +107,7 @@ async def resume_run(run_id: uuid.UUID, body: ResumeRequest, scope: Scope, backg
         raise Conflict("That run isn't waiting for review.")
     await scope.flag_claims(run_id, body.wrong_claim_ids)
     run.status = RunStatus.QUEUED
-    background.add_task(enqueue, TASK_VALIDATION_RUN, run_id=str(run_id), user_id=str(scope.user_id))
+    background.add_task(enqueue, TASK_VALIDATION_RUN, dedupe="resume", run_id=str(run_id), user_id=str(scope.user_id))
     return RunOut.model_validate(run)
 
 
