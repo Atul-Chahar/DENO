@@ -775,7 +775,17 @@ function VerdictScreen({
     try {
       if (runId && report.run.status === 'awaiting_review') {
         await api.resume(runId, [...flagged]);
+        // Resume finishes the run in the background; the plan needs a finished run, so wait for it.
+        setProgress('Saving your review…');
+        const deadline = Date.now() + 120_000;
+        let status = (await api.getRun(runId)).status;
+        while ((status === 'queued' || status === 'running') && Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 2000));
+          status = (await api.getRun(runId)).status;
+        }
+        if (status !== 'succeeded' && status !== 'awaiting_review') throw new Error('Saving the review failed. Try again in a minute.');
         onReport(await api.report(runId));
+        setProgress('Planning posts…');
       }
       const created = await api.createPlan(projectId, 14, runId);
       const controller = new AbortController();
