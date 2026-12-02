@@ -7,6 +7,7 @@ import { check } from './lib/check.mjs';
 import { capture, crop, frames, sheet, still, strip } from './lib/look.mjs';
 import { loudness, silence, transcript } from './lib/listen.mjs';
 import { matte } from './lib/matte.mjs';
+import { study, trim, viral } from './lib/research.mjs';
 import { mix } from './lib/mix.mjs';
 import { doctor, fetchAsset, ideas, init, notes, preview, search, upload } from './lib/project.mjs';
 import { render } from './lib/render.mjs';
@@ -33,6 +34,10 @@ Render     render [--draft] [--formats 9:16,16:9] [--from 6 --to 9] [--all] [--s
            (only the 2-second chunks whose scene or chapter changed are rendered again; --draft: half size, 15 fps)
 Media      search <video|image|sfx|music|icon|youtube> <query> [--source deno|openverse] · fetch <id> [--as whoosh] · download "<link>"|"ytsearch3:<q>" [--license own]
            frames <video> [--name n] · matte <name> · capture <url> · openverse register <email> (optional)
+Research   viral <niche> [--shorts] [--limit 30] [--min-views 10000]   (the most-watched videos in a niche and what their hooks share)
+           study "<link or file>"… | --creator "<channel link>" [--latest 5] [--browser chrome]   (take an edit apart: cut pace,
+           pauses, loudness, look, spoken hook, a contact sheet; several videos → one style profile to copy)
+           trim <video> [--min 0.35] [--keep 0.12]   (jump-cut the dead air out of a talking clip)
 Listen     transcribe <media> [--format words|text|srt|json] · silence <media> · loudness <media>
 Sound      beats <track> · voice <script.md> [--engine kokoro|elevenlabs|sarvam] · sfx "<sound>" [--as kind] [--at 2.4] (free synth; ElevenLabs if keyed)
            captions <audio> [--text script.md] [--preset beast-mode|billboard|sideline|butter-serif] · mix [--bed]
@@ -83,6 +88,9 @@ const commands = {
   transcribe: () => transcript(projectDir(), args),
   silence: () => silence(projectDir(), args),
   loudness: () => loudness(projectDir(), args),
+  viral: () => viral(args),
+  study: () => study(args),
+  trim: () => trim(projectDir(false), args),
   sfx: () => generateSfx(projectDir(), args),
   openverse: () => openverseCommand(args),
   sheet: () => sheet(projectDir(), args),

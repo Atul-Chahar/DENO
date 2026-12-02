@@ -36,6 +36,10 @@ the kit to the founder's Deno account. Tell the founder only what they must do t
 - `get_playbook` for `preproduction`, `timing`, `style`, `contract` and `build-loop`.
 - `search_recipes` for a format close to the request; `get_style` for the style you pick.
 
+## 1b. Research when it helps
+- Asked what works, for hooks, or to match a creator: skill `research` (`studio viral`, `studio study`) before the
+  treatment; build to what it found. A raw talking clip: the `looks` playbook. "Edit it like @creator": skill `clone`.
+
 ## 2. Ask once, then work
 One message with the five pre-production questions, each with your suggested answer. Accept "use your defaults".
 

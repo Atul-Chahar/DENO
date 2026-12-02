@@ -371,6 +371,7 @@ export const DOCS: DocPage[] = [
         ['Look', 'check, sheet, strip, crop', 'One check (rules, a contact sheet at phone size and colour numbers) after each draft, plus frame strips, so the AI can see its own work.'],
         ['Render', 'render, still', 'Render video (draft or final, one or many ratios) or still pages.'],
         ['Media', 'search, fetch, download, frames, matte, capture', 'Find and bring in licensed media; record a web page.'],
+        ['Research', 'viral, study, trim', 'The most-watched videos in a niche and what their hooks share; a video or a creator taken apart (cut pace, pauses, look, sound, spoken hook); the dead air cut out of a talking clip.'],
         ['Listen', 'transcribe, silence, loudness', 'Read what is in an audio or video file.'],
         ['Sound', 'beats, voice, sfx, captions, mix', 'Beat analysis, voiceover, sound effects, captions, final mix.'],
         ['Review', 'review, notes, reply', 'A review page on your machine: frame-by-frame notes your AI reads and answers.'],

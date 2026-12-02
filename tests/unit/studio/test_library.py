@@ -34,6 +34,8 @@ def test_expected_catalogue() -> None:
         "posts",
         "review",
         "footage",
+        "research",
+        "clone",
     }
     assert {
         "contract",
@@ -46,6 +48,8 @@ def test_expected_catalogue() -> None:
         "conversation",
         "sources",
         "behind-subject",
+        "research",
+        "looks",
     } <= {d.slug for d in list_docs("playbooks")}
 
 

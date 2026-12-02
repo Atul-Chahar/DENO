@@ -1,6 +1,6 @@
 ---
 name: footage
-description: Bring real footage into a studio video, from the founder's files, stock or a YouTube/X/Instagram/TikTok/Vimeo link (yt-dlp), with rights recorded; transcribe talking footage with word times, cut on words and silences, and matte the speaker for text behind them. Use when the founder shares a video, a link, or wants a talking-head or interview cut.
+description: Bring real footage into a studio video, from the founder's files, stock or a YouTube/X/Instagram/TikTok/Vimeo link (yt-dlp), with rights recorded; transcribe talking footage with word times, cut on words and silences, and matte the speaker for text behind them. Use when the founder shares a video, a link, or wants a talking-head or interview cut, or a raw clip turned into a finished short.
 ---
 
 > **Deno Studio plugin.** `studio` is this plugin's command (on your PATH while the plugin is enabled; if the
@@ -28,6 +28,10 @@ description: Bring real footage into a studio video, from the founder's files, s
      video, or do you have the rights to use it?" If yes, download again with `--license own` or `licensed`. If not,
      it can shape a draft but not a final.
 3. Talking footage:
+   - Cut the dead air first: `studio trim <file>` writes `<name>-trim.mp4` with every pause over 0.35 s jump-cut out
+     (`--min 0.5` keeps breaths for a calmer feel). Work from the trimmed file from here on.
+   - For a finished short from a raw clip, pick a look from `get_playbook("looks")` (Billboard, Punch, Sideline,
+     Serif, Spotlight, Collage) and follow it.
    - `studio transcribe <file>` for word times; pick soundbites by their words. A cut goes in at a word's start
      and out at the next word's start.
    - `studio silence <file>` for dead air; `studio loudness <file>` to check levels.
