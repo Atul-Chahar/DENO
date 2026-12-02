@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { FontLinks } from '@/components/FontLinks';
+import { BRAND } from '@/lib/v2/content';
 import '@/styles/base.css';
 import '@/styles/auth.css';
+import '@/styles/tokens.css';
+import '@/styles/v2.css';
+import '@/styles/auth2.css';
 
 export const metadata: Metadata = {
-  title: 'Deno — Log in or create a free account',
-  description:
-    'Log in to pick up your last verdict, or create a free account and validate your first idea in ninety seconds.',
+  title: `Log in or create a free account · ${BRAND}`,
+  description: 'Log in to your video studio, or create a free account: every recipe and unlimited drafts, made by your own AI.',
+  robots: { index: false, follow: false },
 };
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {

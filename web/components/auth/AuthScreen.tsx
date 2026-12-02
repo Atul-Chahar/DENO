@@ -2,8 +2,14 @@
 
 import { useState, type FormEvent } from 'react';
 import { createClient, setRememberPreference } from '@/lib/supabase/client';
-import { AuthTopbar } from './AuthTopbar';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { BrandMark } from '@/components/v2/Chrome';
+import { Icon } from '@/components/v2/icons';
+import { BRAND } from '@/lib/v2/content';
 import { ErrorNotice } from './ErrorNotice';
+
+const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
 
 export type AuthMode = 'login' | 'signup';
 
@@ -21,11 +27,11 @@ function computeStrength(pw: string): { pct: string; label: string; color: strin
   if (pw.length >= 14) s++;
   if (/[^a-zA-Z0-9]/.test(pw)) s++;
   if (/[0-9]/.test(pw) && /[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
-  if (!pw) return { pct: '0%', label: 'EMPTY', color: 'var(--lime)' };
-  if (s <= 1) return { pct: '28%', label: 'WEAK', color: 'var(--red)' };
-  if (s === 2) return { pct: '56%', label: 'OK', color: '#C8A21A' };
-  if (s === 3) return { pct: '80%', label: 'STRONG', color: 'var(--green)' };
-  return { pct: '100%', label: 'EXCELLENT', color: 'var(--green)' };
+  if (!pw) return { pct: '0%', label: 'EMPTY', color: 'var(--line-strong)' };
+  if (s <= 1) return { pct: '28%', label: 'WEAK', color: 'var(--danger)' };
+  if (s === 2) return { pct: '56%', label: 'OK', color: 'var(--warning)' };
+  if (s === 3) return { pct: '80%', label: 'STRONG', color: 'var(--success)' };
+  return { pct: '100%', label: 'EXCELLENT', color: 'var(--success)' };
 }
 
 function siteOrigin(): string {
@@ -108,8 +114,8 @@ export function AuthScreen({ initialMode, next, initialError, authEnabled }: Pro
     if (isLogin ? password.length < 1 : password.length < 10) {
       return showError(isLogin ? 'Enter your password.' : 'Passwords need at least 10 characters.');
     }
-    if (!isLogin && !trimmedName) return showError('Add your name — posts get written in your voice.');
-    if (!isLogin && !agree) return showError('Accept the terms and human-send policy to continue.');
+    if (!isLogin && !trimmedName) return showError('Add your name.');
+    if (!isLogin && !agree) return showError('Accept the terms to continue.');
 
     const supabase = createClient();
     if (!supabase) return showError('Sign-in is not configured yet. Use the skip link above for now.');
@@ -123,7 +129,7 @@ export function AuthScreen({ initialMode, next, initialError, authEnabled }: Pro
         setPending({
           label: 'AUTHENTICATING',
           title: 'Opening your workspace…',
-          body: 'Loading your projects, verdicts and drafts. Nothing was posted while you were away.',
+          body: 'Loading your videos and notes.',
         });
         window.location.assign(next);
         return;
@@ -144,7 +150,7 @@ export function AuthScreen({ initialMode, next, initialError, authEnabled }: Pro
       setPending({
         label: 'CHECK YOUR INBOX',
         title: "One link to confirm, then you're in.",
-        body: `We sent a confirmation link to ${trimmedEmail || 'your email'}. No card, no onboarding call — the first validation run starts the moment you click it.`,
+        body: `We sent a confirmation link to ${trimmedEmail || 'your email'}. Open it on this device and you land in your studio.`,
       });
     } finally {
       setBusy(false);
@@ -164,148 +170,90 @@ export function AuthScreen({ initialMode, next, initialError, authEnabled }: Pro
   }
 
   return (
-    <div className="auth-shell">
-      <div className="auth-frame">
+    <div className={`v2 v2-auth ${sans.variable} ${mono.variable}`}>
+      <header className="a-top">
+        <a className="v-logo" href="/"><BrandMark size={26} id="auth" />{BRAND}</a>
+        <button type="button" className="a-switch" onClick={() => setMode(isLogin ? 'signup' : 'login')}>
+          {isLogin ? 'New here? Create an account' : 'Have an account? Log in'}
+        </button>
+      </header>
 
-        <AuthTopbar mode={mode} onMode={setMode} />
+      {!authEnabled && (
+        <p className="a-devskip"><a href="/app/home">Sign-in is not configured on this server. Continue without it</a></p>
+      )}
 
-        {!authEnabled && (
-          <div className="auth-devskip">
-            <a href="/app" className="mono-plain auth-devskip__link">Skip login for now — auth isn&apos;t required yet →</a>
-          </div>
-        )}
+      <main className="a-grid">
+        <section className="a-card" aria-labelledby="auth-title">
+          <span className="v-eyebrow">{isLogin ? 'Welcome back' : 'Free to start · no card'}</span>
+          <h1 id="auth-title" className="v-h2">{isLogin ? 'Log in to your studio.' : 'Make your first video tonight.'}</h1>
+          <p className="a-sub">{isLogin ? 'Your videos, notes and recipes are where you left them.' : 'Every recipe and unlimited drafts on the free plan. Your AI does the editing; it renders on your computer.'}</p>
 
-        <div className="auth-grid">
-
-          <div className="auth-col">
-
-            <div id="heading-login" className="auth-heading" hidden={!isLogin}>
-              <span className="tag tag--green">Welcome back</span>
-              <h1 className="display auth-heading__title">Pick up where the critic left off.</h1>
-              <p className="prose auth-heading__sub">Your verdicts, source ledgers and 30-day calendars are exactly where you left them. Nothing was posted while you were gone.</p>
+          {pending ? (
+            <div className="a-pending" role="status">
+              <span className="a-pending__label"><span className="a-dot" />{pending.label}</span>
+              <b>{pending.title}</b>
+              <p>{pending.body}</p>
+              <button type="button" className="v-btn v-btn--secondary" onClick={() => { setPending(null); setError(null); }}>Use a different email</button>
             </div>
-
-            <div id="heading-signup" className="auth-heading" hidden={isLogin}>
-              <span className="tag tag--lime">Stage 1 · Free · No card</span>
-              <h1 className="display auth-heading__title">Validate your first idea in a few minutes.</h1>
-              <p className="prose auth-heading__sub">One account, five validations a month, free during the beta. The content calendar and Ban Risk Studio are included.</p>
-            </div>
-
-            <div id="pending-panel" className="auth-pending rise" hidden={!pending}>
-              <div className="auth-pending__head">
-                <span className="pulse-dot" style={{ background: 'var(--green)' }}></span>
-                <span className="mono" id="pending-label" style={{ color: 'var(--green)' }}>{pending?.label ?? 'CHECK YOUR INBOX'}</span>
-              </div>
-              <div className="display auth-pending__title" id="pending-title">{pending?.title ?? "One link to confirm, then you're in."}</div>
-              <p className="prose auth-pending__body" id="pending-body" style={{ color: 'var(--ink-2)' }}>{pending?.body}</p>
-              <button type="button" className="btn" id="pending-reset" onClick={() => { setPending(null); setError(null); }}>Use a different email</button>
-            </div>
-
-            <form id="auth-form" noValidate hidden={Boolean(pending)} onSubmit={onSubmit}>
-              <div id="field-name" className="field" hidden={isLogin}>
-                <label className="field__label" htmlFor="f-name">Your name</label>
-                <input className="input" id="f-name" name="name" type="text" placeholder="First and last" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-
-              <div className="field">
-                <label className="field__label" htmlFor="f-email">Email</label>
-                <input className="input" id="f-email" name="email" type="email" placeholder="you@founder.dev" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-
-              <div className="field" style={{ marginBottom: 8 }}>
-                <div className="field__row">
-                  <label className="field__label" htmlFor="f-pw" style={{ marginBottom: 0 }}>Password</label>
-                  <button type="button" className="mono-plain auth-linklike" id="toggle-pw" onClick={() => setShowPw((s) => !s)}>{showPw ? 'hide' : 'show'}</button>
-                </div>
-                <input className="input" id="f-pw" name="password" type={showPw ? 'text' : 'password'} placeholder="At least 10 characters" autoComplete={isLogin ? 'current-password' : 'new-password'} value={password} onChange={(e) => onPasswordChange(e.target.value)} />
-              </div>
-
-              <div id="strength-row" className="auth-strength" hidden={isLogin}>
-                <div className="auth-strength__track"><div className="auth-strength__fill" id="strength-fill" style={strength.label === 'EMPTY' && !password ? undefined : { width: strength.pct, background: strength.color }}></div></div>
-                <span className="mono" id="strength-label">{strength.label}</span>
-              </div>
-
-              <div id="row-remember" className="auth-row-between" hidden={!isLogin}>
-                <button type="button" className="check" id="chk-remember" role="checkbox" aria-checked={remember} onClick={() => setRemember((r) => !r)}>
-                  <span className="check__box" id="chk-remember-box">{remember ? '✓' : ''}</span>
-                  Keep me signed in
-                </button>
-                <a href="/forgot" className="link-mono" style={{ fontSize: 11 }}>Forgot password →</a>
-              </div>
-
-              <button type="button" className="check" id="chk-agree" role="checkbox" aria-checked={agree} hidden={isLogin} onClick={() => { setAgree((a) => !a); setError(null); }}>
-                <span className="check__box" id="chk-agree-box">{agree ? '✓' : ''}</span>
-                <span>I agree to the <strong>terms</strong> and the <strong>human-send policy</strong> — Deno never posts, votes or DMs on my behalf.</span>
+          ) : (
+            <form id="auth-form" noValidate onSubmit={onSubmit} className="a-form">
+              <button type="button" className="v-btn v-btn--secondary v-btn--lg v-btn--block a-google" onClick={onGoogle}>
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
+                Continue with Google
               </button>
+              <div className="a-or"><span />or with email<span /></div>
+
+              <label className="a-field" hidden={isLogin}>
+                <span>Your name</span>
+                <input className="a-input" id="f-name" name="name" type="text" placeholder="First and last" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+              </label>
+              <label className="a-field">
+                <span>Email</span>
+                <input className="a-input" id="f-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </label>
+              <div className="a-field">
+                <span className="a-field__row"><label htmlFor="f-pw">Password</label><button type="button" className="a-mini" onClick={() => setShowPw((v) => !v)}>{showPw ? 'Hide' : 'Show'}</button></span>
+                <input className="a-input" id="f-pw" name="password" type={showPw ? 'text' : 'password'} placeholder="At least 10 characters" autoComplete={isLogin ? 'current-password' : 'new-password'} value={password} onChange={(e) => onPasswordChange(e.target.value)} />
+              </div>
+              {!isLogin && password && (
+                <div className="a-strength" aria-live="polite"><span className="a-strength__track"><i style={{ width: strength.pct, background: strength.color }} /></span><span>{strength.label.toLowerCase()}</span></div>
+              )}
+
+              {isLogin ? (
+                <div className="a-row">
+                  <label className="a-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />Keep me signed in</label>
+                  <a href="/forgot" className="a-mini">Forgot password?</a>
+                </div>
+              ) : (
+                <label className="a-check"><input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setError(null); }} />
+                  <span>I agree to the <a href="/legal/terms">terms</a> and <a href="/legal/privacy">privacy policy</a>. {BRAND} never posts for me.</span>
+                </label>
+              )}
 
               <ErrorNotice message={error} nonce={errorNonce} />
 
-              <button type="submit" className="btn btn--lime btn--block btn--raised" id="submit-btn" style={{ fontSize: 16, padding: 16 }} disabled={busy}>{isLogin ? 'Log in' : 'Create account — free'}</button>
-
-              <div className="auth-or">
-                <span></span><span className="mono-plain">OR</span><span></span>
-              </div>
-              <button type="button" className="btn btn--ghost btn--block" onClick={onGoogle}>Continue with Google</button>
-
-              <div className="auth-switch-row">
-                <span id="switch-prompt" style={{ fontSize: 14, color: 'var(--ink-3)' }}>{isLogin ? 'No account yet?' : 'Already validating with Deno?'}</span>
-                <button type="button" className="link-mono" id="switch-mode" style={{ fontSize: 12 }} onClick={() => setMode(isLogin ? 'signup' : 'login')}>{isLogin ? 'Create a free account →' : 'Log in instead →'}</button>
-              </div>
-
-              <p className="mono-plain" style={{ margin: '18px 0 0' }}>NO CARD · NO AUTO-POSTING · EVER</p>
+              <button type="submit" className="v-btn v-btn--primary v-btn--lg v-btn--block" id="submit-btn" disabled={busy}>{busy ? 'One moment…' : isLogin ? 'Log in' : 'Create free account'}</button>
             </form>
+          )}
+        </section>
 
+        <aside className="a-side" aria-hidden="true">
+          <div className="a-side__card">
+            <p className="a-side__ask">Make a 40-second explainer for Reels. Paper collage look, captions, calm music.</p>
+            <ul>
+              <li><Icon name="checkCircle" />Wrote the script and a 3-second hook</li>
+              <li><Icon name="checkCircle" />Found 12 archive photos, licences checked</li>
+              <li><Icon name="checkCircle" />Recorded the voice-over, timed the captions</li>
+              <li><Icon name="checkCircle" />Rendered and checked it on a phone screen</li>
+            </ul>
           </div>
-
-          <div className="auth-visual slab">
-
-            <div id="visual-login" className="auth-visual__panel" hidden={!isLogin}>
-              <div className="auth-visual__row">
-                <span className="mono" style={{ color: 'var(--lime)' }}>Sample run · what you get</span>
-                <span className="mono-plain" style={{ color: 'var(--on-dark-dim)' }}>deno/workspace</span>
-              </div>
-              <div className="auth-visual__verdict">
-                <div className="display" style={{ fontSize: 'clamp(44px,5.6vw,68px)', color: 'var(--lime)' }}>PIVOT</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 10 }}>
-                  <span className="display" style={{ fontSize: 28 }}>65%</span>
-                  <span className="mono-plain" style={{ color: 'var(--on-dark-dim)' }}>Confidence from evidence</span>
-                </div>
-                <p style={{ margin: '12px 0 0', fontSize: 14, lineHeight: 1.55, color: 'var(--on-dark-soft)' }}>Example: churn prediction for small SaaS. 89 posts read, 21 claims verified, 12 competitor mentions.</p>
-              </div>
-              <div className="auth-visual__list">
-                <div><span className="mono" style={{ color: 'var(--lime)' }}>30-day plan</span><span>Day 06 draft ready to send</span><span className="mono-plain">Ban risk 91</span></div>
-                <div><span className="mono" style={{ color: 'var(--lime)' }}>Story bank</span><span>14 entries · 6 metrics on file</span><span className="mono-plain">Synced</span></div>
-                <div><span className="mono" style={{ color: 'var(--lime)' }}>Automated</span><span>Actions taken while you were away</span><span className="mono-plain">0</span></div>
-              </div>
-              <div className="auth-visual__shot">
-                <div className="auth-visual__shot-head">
-                  <span>WORKSPACE · 01 INTAKE</span><span style={{ color: 'var(--on-dark-dim)' }}>EXAMPLE</span>
-                </div>
-                <img src="/assets/workspace-intake.png" alt="Deno workspace intake screen" />
-              </div>
-            </div>
-
-            <div id="visual-signup" className="auth-visual__panel" hidden={isLogin}>
-              <span className="mono" style={{ color: 'var(--lime)' }}>What the free account includes</span>
-              <div className="display" style={{ fontSize: 'clamp(26px,3vw,40px)', lineHeight: 1.04 }}>Free during the beta. No card.</div>
-              <div className="auth-visual__features">
-                <div><span className="mono" style={{ color: 'var(--lime)' }}>01</span><span>Five validations a month <span style={{ color: 'var(--on-dark-dim)' }}>— one of the agents is a critic by design.</span></span></div>
-                <div><span className="mono" style={{ color: 'var(--lime)' }}>02</span><span>Build / Pivot / Kill verdict <span style={{ color: 'var(--on-dark-dim)' }}>— or &ldquo;not enough evidence&rdquo; when that&apos;s the truth.</span></span></div>
-                <div><span className="mono" style={{ color: 'var(--lime)' }}>03</span><span>Real posts from Reddit, HN, X and Product Hunt <span style={{ color: 'var(--on-dark-dim)' }}>— each one linked.</span></span></div>
-                <div><span className="mono" style={{ color: 'var(--lime)' }}>04</span><span>Source ledger <span style={{ color: 'var(--on-dark-dim)' }}>— claims that fail verification are dropped, never guessed.</span></span></div>
-                <div className="auth-visual__features-dim"><span className="mono">05</span><span>Ban Risk Score, content calendar and Story Bank — included during the beta.</span></div>
-              </div>
-              <div className="auth-visual__cta">
-                <span className="display" style={{ fontSize: 22, lineHeight: 1.1 }}>Find out tonight.<br />Post on Monday.</span>
-                <span className="mono">~3–6 MIN<br />RUNTIME</span>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
+          <ul className="a-side__facts">
+            <li><b>0</b><span>AI credits to top up</span></li>
+            <li><b>14</b><span>ready video recipes</span></li>
+            <li><b>100%</b><span>rendered on your computer</span></li>
+          </ul>
+        </aside>
+      </main>
     </div>
   );
 }

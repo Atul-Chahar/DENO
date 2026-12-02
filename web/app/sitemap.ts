@@ -12,7 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
   return [
     page('/', 1),
-    page('/pricing', 0.8),
     page('/videos', 0.9),
     page('/videos/submit', 0.4),
     ...FORMATS.map((f) => page(formatHref(f.slug), 0.7)),

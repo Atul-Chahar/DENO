@@ -622,7 +622,6 @@ def build_mcp(app: FastAPI, settings: Settings) -> tuple[MCPServer[Any], Starlet
 
     @mcp.tool(title="Save a video or image version")
     async def save_video(
-        idea_id: str,
         manifest: dict[str, Any],
         files: dict[str, Any],
         item_id: str | None = None,
@@ -630,8 +629,10 @@ def build_mcp(app: FastAPI, settings: Settings) -> tuple[MCPServer[Any], Starlet
         title: str | None = None,
         summary: str | None = None,
         final: bool = False,
+        idea_id: str | None = None,
     ) -> dict[str, Any]:
         """Save a rendered video or still to the founder's Deno Studio (usually done by `studio upload`).
+        idea_id files it under that idea; without one it goes to the person's "My videos" project.
         manifest = the project's film.json (optionally with external_url / stream_url: an unlisted video link
         the review page embeds, and sheet_index: the contact sheet's frame boxes). files = {"poster": path,
         "sheet": path, "captions": path, "pages": [paths]} from create_upload; "review" (an mp4) is optional
@@ -644,7 +645,7 @@ def build_mcp(app: FastAPI, settings: Settings) -> tuple[MCPServer[Any], Starlet
             out = await svc.save_version(
                 scope,
                 settings,
-                project_id=_uuid(idea_id, "idea_id"),
+                project_id=_uuid(idea_id, "idea_id") if idea_id else await svc.default_project_id(scope),
                 manifest=manifest,
                 files=files,
                 item_id=_uuid(item_id, "item_id") if item_id else None,

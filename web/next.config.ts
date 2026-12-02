@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${backendUrl}/api/:path*` }];
   },
+  // The homepage is the new site (app/(v2)/page.tsx); pricing lives on it now.
+  async redirects() {
+    return [
+      { source: '/new', destination: '/', permanent: false },
+      { source: '/pricing', destination: '/#pricing', permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

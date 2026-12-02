@@ -20,7 +20,8 @@ export function buildCsp(nonce: string): string {
     `img-src 'self' data: blob: https://i.ytimg.com${supabase ? ` ${supabase}` : ''}`,
     // The MP4s stay on the founder's disk; a review can play their own unlisted link (R2, a tunnel: any https).
     `media-src 'self' blob: https:${supabase ? ` ${supabase}` : ''}`,
-    'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
+    // instagram.com: example reels on the new homepage play in Instagram's own embed (lib/v2/content.ts).
+    'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.instagram.com',
     `connect-src ${connect}`,
     "object-src 'none'",
     "base-uri 'self'",

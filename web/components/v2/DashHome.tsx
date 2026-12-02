@@ -1,0 +1,185 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { api, type Billing, type StudioItemCard } from '@/lib/api';
+import { MCP_URL, SETUP_PROMPT } from '@/lib/site';
+import { createClient } from '@/lib/supabase/client';
+import { BRAND, PERSONAS, PRICE, type PersonaId } from '@/lib/v2/content';
+import { PERSONA_CHOICES, PERSONA_PROMPTS } from '@/lib/v2/dashboard';
+import { BrandMark } from './Chrome';
+import { Icon } from './icons';
+
+const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
+
+const isPersona = (v: unknown): v is PersonaId => PERSONA_CHOICES.some((c) => c.id === v);
+
+function Copy({ text, label = 'Copy', done = 'Copied', primary = false }: { text: string; label?: string; done?: string; primary?: boolean }) {
+  const [ok, setOk] = useState(false);
+  const t = useRef<number | undefined>(undefined);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return;
+    }
+    setOk(true);
+    window.clearTimeout(t.current);
+    t.current = window.setTimeout(() => setOk(false), 2000);
+  };
+  return (
+    <button type="button" className={`v-btn v-btn--sm ${primary ? 'v-btn--primary' : 'v-btn--secondary'}`} onClick={copy} aria-live="polite">
+      {ok ? <><Icon name="check" size={14} stroke={2.5} />{done}</> : label}
+    </button>
+  );
+}
+
+/** The dashboard's first screen in the new design: who you are, how to connect your AI, what to say next. */
+export function DashHome() {
+  const [persona, setPersona] = useState<PersonaId | null | undefined>(undefined);
+  const [items, setItems] = useState<StudioItemCard[] | null>(null);
+  const [billing, setBilling] = useState<Billing | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    let off = false;
+    const supabase = createClient();
+    void (async () => {
+      const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
+      const p = data.user?.user_metadata?.persona;
+      if (!off) setPersona(isPersona(p) ? p : null);
+    })();
+    void Promise.allSettled([api.studioItems(), api.billing()]).then(([s, b]) => {
+      if (off) return;
+      setItems(s.status === 'fulfilled' ? s.value : []);
+      if (b.status === 'fulfilled') setBilling(b.value);
+    });
+    return () => {
+      off = true;
+    };
+  }, []);
+
+  async function choose(p: PersonaId) {
+    setSaving(true);
+    setPersona(p);
+    setEditing(false);
+    const supabase = createClient();
+    // Stored on the account (Supabase user metadata), so every device and the AI's tools can read it.
+    if (supabase) await supabase.auth.updateUser({ data: { persona: p } }).catch(() => undefined);
+    setSaving(false);
+  }
+
+  const asking = persona === null || editing;
+  const prompts = persona ? PERSONA_PROMPTS[persona] : [];
+  const personaInfo = PERSONAS.find((p) => p.id === persona);
+  const waiting = (items ?? []).filter((i) => i.status === 'in_review' || i.open_notes > 0).slice(0, 3);
+  const isFree = !billing || billing.plan === 'free';
+
+  return (
+    <div className={`v2 v2-app ${sans.variable} ${mono.variable}`}>
+      <aside className="d-side">
+        <a className="v-logo" href="/"><BrandMark size={26} id="dash" />{BRAND}</a>
+        <nav className="d-nav" aria-label="Dashboard">
+          <a href="/app/home" aria-current="page"><Icon name="grid" size={16} stroke={1.75} />Home</a>
+          <a href="/app/studio"><Icon name="footage" size={16} stroke={1.75} />Your videos</a>
+          <a href="/app/studio/rulebook"><Icon name="script" size={16} stroke={1.75} />Rulebook</a>
+          <a href="/docs"><Icon name="captions" size={16} stroke={1.75} />Docs</a>
+          <a href="/app/account"><Icon name="monitor" size={16} stroke={1.75} />Account</a>
+        </nav>
+        {isFree && (
+          <div className="d-plan">
+            <b>Free plan</b>
+            <span>Every recipe, unlimited drafts. Lifetime removes the end card on finals.</span>
+            <a className="v-btn v-btn--primary v-btn--sm" href="/#pricing">Get Lifetime · ${PRICE.ladder[0].price}</a>
+          </div>
+        )}
+      </aside>
+
+      <main className="d-main">
+        {asking ? (
+          <section className="d-card d-onboard" aria-labelledby="onboard-title">
+            <span className="v-eyebrow">One question</span>
+            <h1 id="onboard-title" className="v-h2">What do you make?</h1>
+            <p className="v-lead">We set up your recipes, hooks and first prompts for it. You can change this any time.</p>
+            <div className="d-choices">
+              {PERSONA_CHOICES.map((c) => (
+                <button key={c.id} type="button" className={`d-choice${persona === c.id ? ' is-on' : ''}`} onClick={() => choose(c.id)} disabled={saving}>
+                  <span className="d-choice__ico"><Icon name={c.icon} size={20} stroke={1.75} /></span>
+                  <b>{c.title}</b>
+                  <span>{c.line}</span>
+                </button>
+              ))}
+            </div>
+            {editing && <button type="button" className="d-link" onClick={() => setEditing(false)}>Keep my current choice</button>}
+          </section>
+        ) : persona === undefined ? (
+          <p className="v-small">Loading your workspace…</p>
+        ) : (
+          <header className="d-head">
+            <div>
+              <span className="v-eyebrow">Home</span>
+              <h1 className="v-h2">{personaInfo?.title ?? 'Your studio'}</h1>
+            </div>
+            <button type="button" className="d-pill" onClick={() => setEditing(true)}>
+              {PERSONA_CHOICES.find((c) => c.id === persona)?.title}<span>Change</span>
+            </button>
+          </header>
+        )}
+
+        <section className="d-card" aria-labelledby="connect-title">
+          <div className="d-card__head">
+            <h2 id="connect-title" className="v-h3">Connect your AI</h2>
+            <a className="d-link" href="/docs/quickstart">Setup guide <Icon name="arrowRight" size={12} /></a>
+          </div>
+          <ol className="d-steps">
+            <li><span>1</span><div><b>Copy the setup prompt</b><p>Paste it into Claude Code. It installs the plugin and the studio command, then asks you to sign in.</p></div><Copy text={SETUP_PROMPT} label="Copy prompt" done="Copied" primary /></li>
+            <li><span>2</span><div><b>Or add the address yourself</b><p>Any app that supports MCP: Claude Desktop, ChatGPT, Cursor.</p><code>{MCP_URL}</code></div><Copy text={MCP_URL} /></li>
+          </ol>
+        </section>
+
+        {prompts.length > 0 && (
+          <section className="d-card" aria-labelledby="say-title">
+            <div className="d-card__head"><h2 id="say-title" className="v-h3">Say this to your AI next</h2></div>
+            <ul className="d-prompts">
+              {prompts.map((p) => (
+                <li key={p.text}><span className="d-tag">{p.tag}</span><p>&ldquo;{p.text}&hellip;&rdquo;</p><Copy text={p.text} /></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="d-card" aria-labelledby="work-title">
+          <div className="d-card__head">
+            <h2 id="work-title" className="v-h3">{waiting.length ? 'Waiting for you' : 'Your videos'}</h2>
+            <a className="d-link" href="/app/studio">Open all <Icon name="arrowRight" size={12} /></a>
+          </div>
+          {items === null ? (
+            <p className="v-small">Loading…</p>
+          ) : items.length === 0 ? (
+            <div className="d-empty">
+              <Icon name="footage" size={22} stroke={1.5} />
+              <p>Nothing yet. When your AI saves a video, a carousel or a draft, it shows up here for review.</p>
+            </div>
+          ) : (
+            <ul className="d-items">
+              {(waiting.length ? waiting : items.slice(0, 6)).map((it) => (
+                <li key={it.id}>
+                  <a href={`/app/studio/${it.id}`}>
+                    <span className="d-items__art">{it.poster_url ? <img src={it.poster_url} alt="" /> : <Icon name="play" size={18} />}</span>
+                    <span className="d-items__body">
+                      <b>{it.title}</b>
+                      <span>v{it.current_version}{it.client_name ? ` · via ${it.client_name}` : ''} · {it.open_notes > 0 ? `${it.open_notes} open ${it.open_notes === 1 ? 'note' : 'notes'}` : it.status === 'approved' ? 'Approved' : it.status === 'in_review' ? 'Ready to review' : 'Draft'}</span>
+                    </span>
+                    <Icon name="arrowRight" size={14} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}

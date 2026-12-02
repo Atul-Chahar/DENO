@@ -116,7 +116,7 @@ Keys: space play · ← → frame · , . frame · [ ] chapter · l loop chapter 
 
 export async function ideas() {
   const page = await call('GET', '/projects?limit=20');
-  if (!page.items.length) return info('No ideas yet. Validate one on Deno first.');
+  if (!page.items.length) return info('No projects yet. Videos you upload go to "My videos" until you add an idea.');
   for (const p of page.items) info(`${p.id}  ${p.latest_run?.verdict ? p.latest_run.verdict.toUpperCase().padEnd(8) : '—'.padEnd(8)} ${p.title}`);
 }
 
@@ -190,8 +190,8 @@ async function uploadFile(file, kind) {
 
 export async function upload(dir, opts) {
   const film = loadFilm(dir);
-  const ideaId = opts.idea || film.deno?.idea_id;
-  if (!ideaId) die('which idea is this for? `studio upload --idea <idea_id>` (see `studio ideas`), or set deno.idea_id in film.json');
+  // No idea is fine: the server files the video under the person's "My videos" project.
+  const ideaId = opts.idea || film.deno?.idea_id || null;
   const fmt = formats(film, opts.format)[0];
   const out = outDir(dir, fmt);
   // The done gate: nothing goes to the founder until verify is clean on the current code and someone has
@@ -239,7 +239,7 @@ export async function upload(dir, opts) {
   const manifest = { ...film };
   delete manifest.deno;
   const saved = await call('POST', '/studio/versions', {
-    idea_id: ideaId,
+    idea_id: ideaId || undefined,
     item_id: film.deno?.item_id || undefined,
     brief_id: opts.brief || film.deno?.brief_id || undefined,
     manifest,
@@ -248,7 +248,7 @@ export async function upload(dir, opts) {
     summary: typeof opts.summary === 'string' ? opts.summary : undefined,
     final: Boolean(opts.final),
   });
-  film.deno = { ...(film.deno || {}), idea_id: ideaId, item_id: saved.item_id };
+  film.deno = { ...(film.deno || {}), idea_id: ideaId || saved.idea_id || null, item_id: saved.item_id };
   saveFilm(dir, film);
   const blocking = saved.checks.filter((c) => c.severity === 'block');
   info(`Saved v${saved.version} to Deno Studio → ${saved.review_url}`);

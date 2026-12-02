@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Dashboard in the new design (DashHome). Same tokens as the site (tokens.css), flat colours, prefix d-.
+   ========================================================================== */
+
+.v2-app {
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+  min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr);
+  background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: var(--fs-body); line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+.d-side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-5); border-right: 1px solid var(--line); background: var(--surface); }
+.d-nav { display: grid; gap: 2px; }
+.d-nav a { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 10px; color: var(--text-2); text-decoration: none; font-size: 15px; }
+.d-nav a:hover { background: var(--surface-2); color: var(--text); }
+.d-nav a[aria-current='page'] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.d-plan { margin-top: auto; display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: var(--surface-2); font-size: 14px; color: var(--text-2); }
+.d-plan b { color: var(--text); }
+.d-plan .v-btn { border-radius: 12px; }
+.d-main { width: 100%; max-width: 980px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 40px) 80px; display: grid; gap: var(--space-5); align-content: start; }
+.d-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; }
+.d-head > div { display: grid; gap: 8px; }
+.d-pill { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font: 500 14px/1 var(--font-sans); color: var(--text); cursor: pointer; }
+.d-pill span { padding: 5px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 13px; }
+.d-card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 28px); box-shadow: var(--shadow-card); display: grid; gap: var(--space-4); }
+.d-card__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.d-link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; font: 500 14px/1 var(--font-sans); color: var(--text-2); text-decoration: none; cursor: pointer; padding: 0; }
+.d-link:hover { color: var(--text); }
+.d-onboard { gap: var(--space-3); padding: clamp(24px, 4vw, 40px); }
+.d-onboard .v-lead { margin-bottom: var(--space-3); }
+.d-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.d-choice { display: grid; gap: 6px; justify-items: start; text-align: left; padding: 18px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface); font: inherit; color: var(--text); cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+.d-choice:hover { border-color: var(--text); }
+.d-choice.is-on { border-color: var(--text); background: var(--surface-2); }
+.d-choice:disabled { opacity: .6; cursor: progress; }
+.d-choice b { font-weight: 600; font-size: 1.0625rem; }
+.d-choice > span:last-child { color: var(--text-2); font-size: 14px; }
+.d-choice__ico { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; margin-bottom: 4px; }
+.d-steps { display: grid; gap: 10px; }
+.d-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: var(--surface-2); }
+.d-steps li > span { width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.d-steps b { font-weight: 600; }
+.d-steps p { color: var(--text-2); font-size: 14px; }
+.d-steps code { display: inline-block; margin-top: 6px; font-size: 13px; padding: 3px 8px; border-radius: 6px; background: var(--surface); word-break: break-all; }
+.d-prompts { display: grid; gap: 8px; }
+.d-prompts li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.d-prompts p { font-size: 15px; color: var(--text); }
+.d-tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+.d-empty { display: flex; align-items: center; gap: 12px; padding: 18px; border-radius: 16px; background: var(--surface-2); color: var(--text-2); font-size: 15px; }
+.d-items { display: grid; gap: 8px; }
+.d-items a { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px; border-radius: 14px; border: 1px solid var(--line); text-decoration: none; color: var(--text); }
+.d-items a:hover { background: var(--surface-2); }
+.d-items__art { width: 64px; height: 40px; border-radius: 8px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; color: var(--text-3); }
+.d-items__art img { width: 100%; height: 100%; object-fit: cover; }
+.d-items__body { display: grid; gap: 2px; min-width: 0; }
+.d-items__body b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-items__body span { font-size: 13px; color: var(--text-3); }
+@media (max-width: 860px) {
+  .v2-app { grid-template-columns: minmax(0, 1fr); }
+  .d-side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-3); border-right: 0; border-bottom: 1px solid var(--line); }
+  .d-nav { display: flex; flex-wrap: wrap; gap: 2px; }
+  .d-plan { display: none; }
+  .d-choices { grid-template-columns: minmax(0, 1fr); }
+  .d-steps li, .d-prompts li { grid-template-columns: minmax(0, 1fr); }
+  .d-steps li > span { display: none; }
+}

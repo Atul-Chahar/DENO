@@ -287,6 +287,29 @@ def _clean_map(values: dict[str, str] | None) -> dict[str, str] | None:
 # --------------------------------------------------------------------------- uploads + saving
 
 
+DEFAULT_PROJECT_TITLE = "My videos"
+_DEFAULT_PROJECT_IDEA = (
+    "My videos\nA home for the videos and images I make with my own AI (not a startup idea to validate)."
+)
+
+
+async def default_project_id(scope: UserScope) -> uuid.UUID:
+    """The project videos land in when no idea is given: creators and marketers have no startup idea to file
+    them under. Reuses the person's "My videos" project, creating it (with no validation run) the first time."""
+    cursor: str | None = None
+    for _ in range(10):  # at most 1,000 projects scanned
+        page = await scope.list_projects(limit=100, cursor=cursor)
+        for p in page.items:
+            if p.title == DEFAULT_PROJECT_TITLE:
+                return p.id
+        if not page.next_cursor:
+            break
+        cursor = page.next_cursor
+    await scope.ensure_profile()
+    project = await scope.create_project(_DEFAULT_PROJECT_IDEA)
+    return project.id
+
+
 async def create_upload(scope: UserScope, settings: Settings, role: str, ext: str, size: int) -> dict[str, Any]:
     if role not in UPLOAD_KINDS:
         raise InvalidInput(f"kind must be one of {', '.join(UPLOAD_KINDS)}.")
@@ -431,6 +454,7 @@ async def save_version(
             )
     return {
         "item_id": str(item.id),
+        "idea_id": str(item.project_id),
         "version": version.version,
         "kind": item.kind.value,
         "status": item.status.value,

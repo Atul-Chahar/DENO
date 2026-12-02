@@ -10,7 +10,7 @@ export const PLUGIN_REPO = 'Atul-Chahar/DENO';
  */
 export const SETUP_PROMPT = `Set up Deno for me.
 
-Deno is a marketing workspace with an MCP server. Once it is connected, you (my AI) can read my validated startup idea, the evidence behind it, my stories and my writing voice, and then write posts, plan content and make marketing videos and carousels that are saved to my Deno dashboard.
+Deno is a video studio for my AI, with an MCP server and a local "studio" command. Once it is connected, you (my AI) can find what is going viral in my niche, study how a creator edits, turn my raw clips into finished shorts, and make videos, reels and carousels from an idea: script, licensed footage, voice-over, captions, motion graphics and music, rendered on my computer and saved to my Deno dashboard.
 
 Facts you need
 - MCP server address: ${MCP_URL}
@@ -62,14 +62,16 @@ Step 2. Check that it worked
 Call the Deno tool "list_ideas". If it returns my ideas, or an empty list, the connection works. If the tool is missing, tell me to start a new chat. If sign-in fails, tell me to disconnect Deno in the connector settings and connect again.
 
 Step 3. Tell me what I can do now
-In three short lines, offer me these and ask which I want first:
-1. Validate a startup idea against real public posts (tool: validate_idea, takes 3 to 4 minutes).
-2. Write a week of posts in my voice and save them to Deno (tools: get_founder_context, create_content_plan, save_draft).
-3. Make a launch video or reel (needs Claude Code with the deno-studio plugin).
+In four short lines, offer me these and ask which I want first:
+1. Find what is going viral in my niche and write three hooks in the same pattern (studio viral, needs Claude Code).
+2. Turn a raw clip of me talking into a finished short (the "looks" playbook: Billboard, Punch, Sideline, Serif, Spotlight, Collage).
+3. Make a video from an idea: a launch film, an explainer, a story or a reel (Claude Code with the deno-studio plugin).
+4. Edit my clip like a creator I like (studio study --creator, then the clone skill).
 
 Rules while you work
 - Do one step at a time and show me the result before the next one.
-- Do not invent numbers, quotes or features. Use only what Deno returns.
+- Do not invent numbers, quotes or features. Use only what Deno returns or what I tell you.
+- Study other creators' style only; never reuse their footage, music or scripts in my videos.
 - Deno never posts for me. Do not try to post anything on my behalf.`;
 
 /** Prompts a founder can paste once Deno is connected. */

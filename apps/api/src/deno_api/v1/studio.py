@@ -48,7 +48,8 @@ class UploadIn(BaseModel):
 
 
 class VersionIn(BaseModel):
-    idea_id: uuid.UUID
+    # Without an idea the version goes to the person's "My videos" project (creators have no startup idea).
+    idea_id: uuid.UUID | None = None
     manifest: dict[str, Any]
     files: dict[str, Any]
     item_id: uuid.UUID | None = None
@@ -160,7 +161,7 @@ async def save_version(body: VersionIn, scope: Scope, request: Request) -> dict[
     out = await svc.save_version(
         scope,
         settings,
-        project_id=body.idea_id,
+        project_id=body.idea_id or await svc.default_project_id(scope),
         manifest=body.manifest,
         files=body.files,
         item_id=body.item_id,
