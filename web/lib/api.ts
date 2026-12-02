@@ -505,6 +505,7 @@ export const api = {
     }),
   getRun: (runId: string) => request<Run>(`/runs/${enc(runId)}`),
   report: (runId: string) => request<Report>(`/runs/${enc(runId)}/report`),
+  cancel: (runId: string) => send<Run>('POST', `/runs/${enc(runId)}/cancel`),
   resume: (runId: string, wrongClaimIds: string[]) =>
     send<Run>('POST', `/runs/${enc(runId)}/resume`, { approve: true, wrong_claim_ids: wrongClaimIds }),
   runCommunities: (runId: string) => request<Community[]>(`/runs/${enc(runId)}/communities`),

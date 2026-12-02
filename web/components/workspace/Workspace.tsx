@@ -322,6 +322,10 @@ function IntakeScreen({
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  // The run being followed, so "Stop this run" can cancel it and end the follow.
+  const live = useRef<{ runId: string; finish: (status: string) => Promise<void> } | null>(null);
+  const [liveRunId, setLiveRunId] = useState<string | null>(null);
+  const [stopping, setStopping] = useState(false);
   // Progress creeps toward this ceiling between events, so a slow stage never looks frozen.
   const cap = useRef(0);
   const lastEvent = useRef(0);
@@ -418,6 +422,9 @@ function IntakeScreen({
       if (finished) return;
       finished = true;
       controller.abort();
+      if (live.current?.runId === runId) live.current = null;
+      setLiveRunId(null);
+      setStopping(false);
       if (status === 'failed' || status === 'cancelled') {
         setFailed(true);
         setStageState((s) => s.map((x) => (x.status === 'running' ? { status: 'failed' } : x)));
@@ -432,6 +439,8 @@ function IntakeScreen({
       const r = await api.report(runId).catch(() => null);
       onValidated(projectId, runId, r);
     };
+    live.current = { runId, finish };
+    setLiveRunId(runId);
 
     await followEvents(
       `/api/v1/runs/${encodeURIComponent(runId)}/events`,
@@ -476,6 +485,28 @@ function IntakeScreen({
     if (!finished && abort.current === controller) {
       const run = await api.getRun(runId).catch(() => null);
       if (run && TERMINAL.includes(run.status)) await finish(run.status, run.error_code);
+    }
+    if (live.current?.runId === runId) {
+      live.current = null;
+      setLiveRunId(null);
+      setStopping(false);
+    }
+  }
+
+  // Cancel the live run. A queued run stops at once; a running one stops at its next step or retry
+  // (the worker checks the cancel flag), and the status stream then ends the follow.
+  async function stopRun() {
+    const current = live.current;
+    if (!current || stopping) return;
+    setStopping(true);
+    setLog('stopping the run…');
+    try {
+      const run = await api.cancel(current.runId);
+      if (TERMINAL.includes(run.status)) await current.finish(run.status);
+      else setLog('stopping · the run ends at its next step (up to ~30 s)');
+    } catch (err) {
+      setStopping(false);
+      setLog(err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -654,6 +685,11 @@ function IntakeScreen({
             {log}
             {running && quiet && ' · still working, the AI queue is slow right now'}
           </p>
+          {running && liveRunId && (
+            <button className="dv-btn ghost sm" style={{ margin: '-8px 0 22px' }} disabled={stopping} onClick={() => void stopRun()}>
+              {stopping ? 'Stopping…' : 'Stop this run'}
+            </button>
+          )}
           {failed && !running && retryProject && (
             <button className="dv-btn lime sm" style={{ margin: '-8px 0 22px' }} onClick={() => { setIdea(retryProject.idea); void start(retryProject.idea, retryProject.id); }}>
               Retry this idea →

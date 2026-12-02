@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     langfuse_public_key: str = ""
     langfuse_secret_key: SecretStr = SecretStr("")
     langfuse_host: str = "https://cloud.langfuse.com"
-    embed_model: str = "nvidia/nemotron-3-embed-1b"
+    embed_model: str = "nvidia/nemotron-3.5-embed-1b"
     rerank_model: str = "nvidia/llama-nemotron-rerank-vl-1b-v2"
 
     # --- Data ---
