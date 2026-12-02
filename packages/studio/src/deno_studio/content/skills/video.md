@@ -1,6 +1,6 @@
 ---
 name: video
-description: Direct and render a marketing video (launch film, feature reel, explainer, changelog, loop, talking-head cut) for the founder's validated idea, using Deno's context, styles and media, rendered locally with the studio kit and saved to the Deno dashboard. Use when the founder asks for any video, reel, short, teaser or animation.
+description: Direct and render a video (story Short, explainer, ad, launch film, feature reel, changelog, loop, talking-head cut) for a YouTuber, marketer, founder or personal brand, using Deno's recipes, styles and licensed media, rendered locally with the studio kit and saved to their dashboard. Use when someone asks for any video, reel, short, teaser or animation.
 ---
 # Make a video with Deno Studio
 

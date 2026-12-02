@@ -51,22 +51,22 @@ log = get_logger(__name__)
 MCP_PATH = "/mcp"
 Group = Literal["read", "write"]
 READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
-INSTRUCTIONS = """Deno validates startup ideas against real public evidence and helps the founder launch them with
-posts, videos and images that don't read as AI. Everything here is the founder's own Deno data and shows up on
-their Deno dashboard.
+INSTRUCTIONS = """Deno is a video studio for the person's own AI: YouTubers, marketers, founders and personal brands
+ask for a video and you make it, with Deno's playbooks, recipes, styles, licensed media and review loop. Rendering
+runs on their machine with the Deno Studio kit (Claude Code plugin `deno-studio`; `studio` command). Everything
+saved here shows up on their dashboard.
 
-Start with list_ideas and get_founder_context: the founder's evidenced pains, their ICP's words, their real stories
-and numbers, their voice and brand. Write only from these facts; never invent numbers, quotes or features.
-
-Posts: create_content_plan, then save_draft per brief (Deno's anti-slop gates check every draft).
-Video and images: get_playbook and list_styles first, search_media for licensed stock/SFX, then build and render on
-the founder's machine with the Deno Studio kit (Claude Code plugin `deno-studio`; `studio` command). save_video
-stores a version and returns a review link; get_review_notes returns the founder's frame-pinned notes.
+Video and images: get_playbook and list_styles first, search_recipes for a format, search_media for licensed
+stock/SFX/music, then build and render with the kit. save_video stores a version (idea_id optional: without one it
+goes to their "My videos" project) and returns a review link; get_review_notes returns their frame-pinned notes.
 Research before making: get_playbook("research") finds the most-watched videos in a niche and takes a creator's edit
 apart (`studio viral`, `studio study`); get_playbook("looks") turns a raw talking clip into a finished short
 (Billboard, Punch, Sideline, Serif, Spotlight, Collage) with `studio trim` cutting the pauses.
+Facts: write only from what the person told you, what Deno returns, or what their sources say; never invent numbers,
+quotes or features. If they have a product idea in Deno (list_ideas, get_founder_context), use its evidence, stories
+and brand. Posts: create_content_plan, then save_draft per brief (Deno's checks read every draft).
 In claude.ai or other chats without the kit, plan the film (treatment, copy, shot list), check copy with
-check_copy, and tell the founder to finish rendering in Claude Code."""
+check_copy, and tell them to finish rendering in Claude Code."""
 
 
 class SupabaseOAuthVerifier:

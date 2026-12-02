@@ -291,8 +291,8 @@ export async function doctor(opts) {
     const chrome = await chromiumPath({ install: Boolean(opts.install) }).catch(() => null);
     chrome ? ok(`Chromium: ${chrome}`) : bad('no Chromium: run `studio doctor --install`');
   }
-  if (which('yt-dlp')) ok('yt-dlp (for `studio download`)');
-  else info(`· yt-dlp: only needed for \`studio download\` (${process.platform === 'darwin' ? 'brew install yt-dlp' : 'pipx install yt-dlp, or your package manager'})`);
+  if (which('yt-dlp') || process.env.DENO_STUDIO_YT_DLP) ok('yt-dlp (for `studio viral`, `study` and `download`)');
+  else info(`· yt-dlp: needed for \`studio viral\`, \`study\` and \`download\` (${process.platform === 'darwin' ? 'brew install yt-dlp' : process.platform === 'win32' ? 'winget install yt-dlp' : 'pipx install yt-dlp, or your package manager'})`);
   for (const g of ['captions', 'voice', 'matte']) {
     if (opts.install && opts[g]) await ensure(g);
     missing(g).length ? info(`· ${g}: installs on first use (or \`studio doctor --install --${g}\`)`) : ok(g);

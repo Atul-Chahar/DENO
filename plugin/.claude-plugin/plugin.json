@@ -1,22 +1,25 @@
 {
   "name": "deno-studio",
   "displayName": "Deno Studio",
-  "version": "0.1.0",
-  "description": "Make launch videos, reels, carousels and posts from your validated idea: Deno's founder context, playbooks, licensed media and anti-slop gates, rendered on your machine and reviewed frame by frame on your Deno dashboard.",
+  "version": "0.2.0",
+  "description": "Your Claude makes the video: find what is going viral in your niche, study a creator's edit, turn raw clips into finished shorts (pauses cut, captions, six looks), and make launch films, explainers and story videos with licensed media. Rendered on your machine, reviewed frame by frame.",
   "author": {
     "name": "Deno",
     "url": "https://deno-web-eight.vercel.app"
   },
-  "homepage": "https://deno-web-eight.vercel.app/app/studio",
+  "homepage": "https://deno-web-eight.vercel.app/",
   "repository": "https://github.com/Atul-Chahar/DENO",
   "keywords": [
     "video",
-    "motion-graphics",
-    "marketing",
-    "launch",
+    "video-editing",
+    "reels",
+    "shorts",
+    "tiktok",
+    "youtube",
     "captions",
+    "motion-graphics",
     "voiceover",
-    "carousel",
+    "viral",
     "mcp"
   ],
   "icon": "./.claude-plugin/icon.png",
