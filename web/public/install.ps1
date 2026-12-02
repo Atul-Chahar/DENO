@@ -59,6 +59,8 @@
   claude plugin install $Plugin *> $null
   if ($LASTEXITCODE -ne 0) { Warn "couldn't install the plugin. Inside Claude Code, type: /plugin install $Plugin"; return }
   Ok "installed $Plugin"
+  # install is a no-op when an older copy is already installed; update brings it to the latest version.
+  claude plugin update $Plugin *> $null
 
   Step '3. Node.js (the video renderer runs on it)'
   $nodeOk = $false

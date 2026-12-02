@@ -128,6 +128,8 @@ main() {
   fi
   if claude plugin install "$PLUGIN" >/dev/null 2>&1; then
     ok "installed $PLUGIN"
+    # install is a no-op when an older copy is already installed; update brings it to the latest version.
+    claude plugin update "$PLUGIN" >/dev/null 2>&1 || true
   else
     fail "couldn't install the plugin. Inside Claude Code, type: /plugin install $PLUGIN"
     return 1

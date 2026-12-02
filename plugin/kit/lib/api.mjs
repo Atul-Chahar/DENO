@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { HOME, info, readJSON, warn } from './util.mjs';
 
 export const DEFAULT_API = 'https://deno-api-swart.vercel.app';
@@ -75,6 +75,17 @@ export function browserCommand(url, platform = process.platform) {
   return ['xdg-open', [url]];
 }
 
+// Windows terminals wrap a long sign-in link and often won't let you click or copy it whole, so also put
+// it on the clipboard. clip.exe reads stdin, so no shell parses the URL. Returns whether it worked.
+function copyToClipboard(text) {
+  if (process.platform !== 'win32') return false;
+  try {
+    return spawnSync('clip', [], { input: text, stdio: ['pipe', 'ignore', 'ignore'], timeout: 5000 }).status === 0;
+  } catch {
+    return false;
+  }
+}
+
 function openBrowser(url) {
   const [cmd, args] = browserCommand(url);
   try {
@@ -141,7 +152,11 @@ export async function login() {
   if ((meta.scopes_supported || []).includes('openid')) params.scope = 'openid email';
   auth.search = new URLSearchParams(params).toString();
   const waiting = listen(port, state);
-  info(`Opening your browser to sign in to Deno…\nIf it doesn't open, visit:\n${auth}`);
+  const copied = copyToClipboard(String(auth));
+  info(
+    `Opening your browser to sign in to Deno…\nIf it doesn't open, visit:\n${auth}` +
+      (copied ? "\n(The full link is also on your clipboard: paste it into your browser's address bar.)" : ''),
+  );
   if (!process.env.DENO_STUDIO_NO_BROWSER) openBrowser(String(auth));
   const code = await waiting;
   const tokens = await getJSON(meta.token_endpoint, {
