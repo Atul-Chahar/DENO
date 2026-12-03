@@ -97,6 +97,10 @@ class RazorpayClient:
     async def create_order(self, *, amount: int, currency: str, receipt: str, notes: dict[str, str]) -> dict[str, Any]:
         return await self._post("/orders", {"amount": amount, "currency": currency, "receipt": receipt, "notes": notes})
 
+    async def cancel_subscription(self, subscription_id: str) -> dict[str, Any]:
+        """Stop renewing at the end of the period already paid for (Razorpay then sends subscription.cancelled)."""
+        return await self._post(f"/subscriptions/{subscription_id}/cancel", {"cancel_at_cycle_end": 1})
+
     async def create_subscription(self, *, plan_id: str, notes: dict[str, str]) -> dict[str, Any]:
         # 120 monthly charges = 10 years; the person cancels whenever they like.
         return await self._post(

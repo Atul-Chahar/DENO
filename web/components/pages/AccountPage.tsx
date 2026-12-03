@@ -6,6 +6,8 @@ import {
   type Billing,
   type Handle,
   type Me,
+  type MyPayments,
+  type PaymentLine,
   type Story,
   type StoryCategory,
   type VoiceProfile,
@@ -15,7 +17,7 @@ import { createClient } from '@/lib/supabase/client';
 import { BrandMark } from '@/components/v2/Chrome';
 import { BRAND } from '@/lib/v2/content';
 
-type Tab = 'profile' | 'voice' | 'billing' | 'checkout' | 'notif' | 'security' | 'apps' | 'data';
+type Tab = 'profile' | 'voice' | 'billing' | 'notif' | 'security' | 'apps' | 'data';
 
 const TIMEZONES = [
   'Asia/Kolkata',
@@ -55,11 +57,6 @@ const NOTIF_DEFAULTS: Record<string, boolean> = {
   ban_risk: true,
   weekly_digest: false,
   product_updates: false,
-};
-const USAGE_LABEL: Record<string, string> = {
-  validation_run: 'Validation runs',
-  content_plan: 'Content plans',
-  audit: 'Ban Risk audits',
 };
 const CATEGORY_LABEL: Record<StoryCategory, string> = {
   scar: 'SCAR',
@@ -126,8 +123,7 @@ export function AccountPage() {
   const nav: [Tab, string, string, string][] = [
     ['profile', '01', 'Profile', ''],
     ['voice', '02', 'Voice & handles', me?.handles.length ? String(me.handles.length) : ''],
-    ['billing', '03', 'Plan & usage', (billing?.plan ?? 'free').toUpperCase()],
-    ['checkout', '04', 'Checkout', ''],
+    ['billing', '03', 'Plan', (billing?.plan ?? 'free').toUpperCase()],
     ['notif', '05', 'Notifications', ''],
     ['security', '06', 'Security', ''],
     ['apps', '07', 'Connected apps', ''],
@@ -201,8 +197,7 @@ export function AccountPage() {
             )}
             {tab === 'profile' && me && <ProfileTab me={me} onSaved={setMe} onError={setMessage} />}
             {tab === 'voice' && me && <VoiceTab me={me} onSaved={setMe} onError={setMessage} />}
-            {tab === 'billing' && billing && <BillingTab billing={billing} onCheckout={() => setTab('checkout')} onError={setMessage} />}
-            {tab === 'checkout' && billing && <CheckoutTab billing={billing} onError={setMessage} />}
+            {tab === 'billing' && billing && <PlanTab billing={billing} onError={setMessage} />}
             {tab === 'notif' && me && <NotifTab me={me} onSaved={setMe} onError={setMessage} />}
             {tab === 'security' && <SecurityTab onError={setMessage} />}
             {tab === 'apps' && <ConnectedAppsTab onError={setMessage} />}
@@ -450,134 +445,81 @@ function VoiceTab({ me, onSaved, onError }: Saver) {
   );
 }
 
-function BillingTab({ billing, onCheckout, onError }: { billing: Billing; onCheckout: () => void; onError: (m: string) => void }) {
-  const pro = billing.plan === 'pro' || billing.plan === 'internal';
-  const internal = billing.plan === 'internal';
-  const nextReset = new Date();
-  nextReset.setMonth(nextReset.getMonth() + 1, 1);
-
-  async function portal() {
-    try {
-      window.location.href = (await api.portal()).url;
-    } catch (err) {
-      onError(err instanceof Error ? err.message : String(err));
-    }
-  }
-
-  return (
-    <div className="dv-rise">
-      <Head
-        kicker="03 · PLAN & USAGE"
-        title={internal ? 'Internal. No limits.' : pro ? 'Pro. Distribution unlocked.' : 'Free. Validation, forever.'}
-        lede={
-          internal
-            ? 'Team and testing account: every feature is on and monthly quotas are effectively unlimited. Billing never changes this plan.'
-            : pro
-              ? 'Content plans, the 30-day calendar and Story Bank are on. Usage resets on the first of each month.'
-              : "You're on Stage 1. Upgrade when a verdict says BUILD and you want the plan to post it."
-        }
-      />
-      <div className="dv-split dv-rb">
-        <div className="dv-pad dv-rr">
-          <div className="dv-label" style={{ marginBottom: 16 }}>
-            THIS MONTH · RESETS {nextReset.toLocaleDateString(undefined, { month: 'short', day: '2-digit' }).toUpperCase()}
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {billing.usage.map((u) => {
-              const ratio = u.limit ? u.used / u.limit : 0;
-              return (
-                <div key={u.kind}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 7 }}>
-                    <span style={{ fontSize: 14.5, fontWeight: 600 }}>{USAGE_LABEL[u.kind] ?? u.kind}</span>
-                    <span className="dv-mono" style={{ fontSize: 11.5, fontWeight: 700 }}>{u.used.toLocaleString()} / {u.limit?.toLocaleString() ?? '∞'}</span>
-                  </div>
-                  <div className="dv-bar">
-                    <div style={{ width: `${Math.max(2, Math.min(100, Math.round(ratio * 100)))}%`, background: ratio >= 1 ? 'var(--red)' : ratio > 0.7 ? '#C8A21A' : 'var(--green)' }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <div className="dv-pad" style={{ background: pro ? 'var(--green-soft)' : 'var(--lime)' }}>
-          {!pro ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <span className="dv-mono" style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.12em' }}>STAGE 2 · PRO</span>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <span className="dv-serif" style={{ fontSize: 56, lineHeight: 0.9 }}>$20</span>
-                <span className="dv-mono" style={{ fontSize: 11, fontWeight: 700 }}>/ MONTH</span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 7, fontSize: 14, lineHeight: 1.45 }}>
-                <span>→ 50 validation runs, 20 content plans</span>
-                <span>→ 5,000 Ban Risk audits</span>
-                <span>→ 30-day calendar + Story Bank</span>
-              </div>
-              <button className="dv-btn ink" style={{ alignSelf: 'flex-start', color: 'var(--lime)', boxShadow: '4px 4px 0 var(--paper)' }} onClick={onCheckout}>Upgrade to Pro →</button>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <span className="dv-mono" style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.12em', color: 'var(--green)' }}>
-                PRO · {billing.status.toUpperCase()}
-              </span>
-              <div className="dv-serif" style={{ fontSize: 28, lineHeight: 1.1 }}>
-                {billing.current_period_end ? `Renews ${new Date(billing.current_period_end).toLocaleDateString()}` : 'Active'}
-              </div>
-              {billing.status === 'past_due' && <div className="dv-err">Your last payment failed. Update your card to keep Pro.</div>}
-              <button className="dv-btn ghost" style={{ alignSelf: 'flex-start' }} onClick={portal}>Manage card, invoices &amp; cancellation</button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CheckoutTab({ billing, onError }: { billing: Billing; onError: (m: string) => void }) {
+function PlanTab({ billing, onError }: { billing: Billing; onError: (m: string) => void }) {
+  const [mine, setMine] = useState<MyPayments | null>(null);
   const [busy, setBusy] = useState(false);
-  const pro = billing.plan === 'pro' || billing.plan === 'internal';
+  const internal = billing.plan === 'internal';
 
-  async function checkout() {
+  useEffect(() => {
+    let off = false;
+    api
+      .myPayments()
+      .then((m) => !off && setMine(m))
+      .catch(() => !off && setMine({ plan: billing.plan, lifetime: false, monthly: null, payments: [] }));
+    return () => {
+      off = true;
+    };
+  }, [billing.plan]);
+
+  async function cancel() {
+    if (!window.confirm('Cancel Monthly? You keep Pro until the end of the period you already paid for.')) return;
     setBusy(true);
     try {
-      window.location.href = (await api.checkout()).url;
+      setMine(await api.cancelMonthly());
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
+    } finally {
       setBusy(false);
     }
   }
 
+  const plan = mine?.plan ?? billing.plan;
+  const title = internal
+    ? 'Internal. Everything on.'
+    : mine?.lifetime
+      ? 'Lifetime. Yours for good.'
+      : plan === 'pro'
+        ? mine?.monthly === 'cancelling'
+          ? 'Monthly, ending soon.'
+          : 'Monthly. Pro is on.'
+        : 'Free. Unlimited drafts.';
+  const lede = internal
+    ? 'Team and testing account: every feature is on and billing never changes it.'
+    : plan === 'pro' || mine?.lifetime
+      ? `Finished videos have no end card. ${mine?.monthly === 'cancelling' ? 'Monthly stops at the end of the period you paid for; you keep Pro until then.' : ''}`
+      : `Every recipe and style, unlimited drafts. Finished videos end with a short "Made with ${BRAND}" card; Lifetime or Monthly removes it.`;
+  const money = (p: PaymentLine) =>
+    (p.amount / 100).toLocaleString(p.currency === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: p.currency });
+
   return (
-    <div className="dv-rise dv-split wide">
-      <div className="dv-pad dv-rr">
-        <span className="dv-kicker lime">04 · CHECKOUT</span>
-        <h1 className="dv-h1" style={{ marginBottom: 14 }}>{pro ? "You're already Pro." : 'Unlock distribution.'}</h1>
-        <p className="dv-lede" style={{ marginBottom: 22 }}>
-          Payment happens on Stripe&apos;s secure checkout page. Deno never sees or stores your card.
-        </p>
-        {!pro && (
-          <button className="dv-btn lime" style={{ width: '100%', fontSize: 16, padding: 16 }} disabled={!billing.billing_enabled || busy} onClick={checkout}>
-            {!billing.billing_enabled ? 'Upgrades open soon' : busy ? 'Opening Stripe…' : 'Continue to secure checkout · $20.00'}
+    <div className="dv-rise">
+      <Head kicker="03 · PLAN" title={title} lede={lede} />
+      <div className="dv-pad" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {!internal && plan !== 'pro' && !mine?.lifetime && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <a className="dv-btn ink" href="/checkout?plan=lifetime">Get Lifetime →</a>
+            <a className="dv-btn ghost" href="/checkout?plan=monthly">Or Monthly</a>
+          </div>
+        )}
+        {mine?.monthly === 'active' && !mine.lifetime && (
+          <button className="dv-btn ghost" style={{ alignSelf: 'flex-start' }} onClick={cancel} disabled={busy}>
+            {busy ? 'Cancelling…' : 'Cancel Monthly'}
           </button>
         )}
-        <p className="dv-mono" style={{ margin: '14px 0 0', fontSize: 10.5, letterSpacing: '.06em', color: 'var(--muted)', lineHeight: 1.6 }}>
-          SECURED BY STRIPE · CANCEL ANYTIME FROM THE BILLING PORTAL
-        </p>
-      </div>
-      <div className="dv-pad dv-dark" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <span className="dv-dark-label">ORDER SUMMARY</span>
-        <div style={{ border: '1.5px solid var(--lime)', background: 'rgba(198,242,78,.1)', padding: 18 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-            <span className="dv-serif" style={{ fontSize: 28 }}>Deno Pro</span>
-            <span className="dv-mono" style={{ fontSize: 13, fontWeight: 700 }}>$20.00</span>
-          </div>
-          <div className="dv-mono dv-dim" style={{ fontSize: 10.5, marginTop: 4 }}>MONTHLY</div>
-        </div>
-        {['Content plans with every draft gated for AI tells', 'Up to 30-day calendar across your communities', 'Voice-matched drafts + Story Bank'].map((t, i) => (
-          <div key={t} className="dv-row"><span className="dv-mono" style={{ fontSize: 11, color: 'var(--lime)' }}>0{i + 1}</span>{t}</div>
-        ))}
-        <div className="dv-mono" style={{ marginTop: 'auto', borderTop: '1px solid rgba(250,248,243,.22)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}><span className="dv-dim">SUBTOTAL</span><span>$20.00</span></div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}><span className="dv-dim">TAX</span><span>Calculated at payment</span></div>
+        <div>
+          <div className="dv-label" style={{ marginBottom: 10 }}>PAYMENTS</div>
+          {mine === null ? (
+            <p style={{ color: 'var(--muted)' }}>Loading…</p>
+          ) : mine.payments.length === 0 ? (
+            <p style={{ color: 'var(--muted)' }}>None yet.</p>
+          ) : (
+            mine.payments.map((p) => (
+              <div key={`${p.created_at}-${p.kind}`} className="dv-row" style={{ justifyContent: 'space-between', gap: 12 }}>
+                <span>{p.kind === 'lifetime' ? 'Lifetime' : 'Monthly'} · {p.status}</span>
+                <span className="dv-mono">{money(p)} · {new Date(p.paid_at ?? p.created_at).toLocaleDateString()}</span>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

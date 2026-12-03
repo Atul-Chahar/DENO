@@ -90,6 +90,23 @@ class VerifyOut(BaseModel):
     plan: Plan
 
 
+class PaymentLine(BaseModel):
+    kind: str
+    status: str
+    amount: int  # minor units
+    currency: str
+    paid_at: datetime | None
+    created_at: datetime
+
+
+class MineOut(BaseModel):
+    plan: Plan
+    lifetime: bool
+    # Monthly's state: active | cancelling (stops at the end of the paid period) | cancelled; None = never had it.
+    monthly: str | None
+    payments: list[PaymentLine]
+
+
 def _client(settings: Settings) -> RazorpayClient:
     if not settings.razorpay_enabled:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Checkout opens soon.")
@@ -269,6 +286,67 @@ async def verify(body: VerifyIn, scope: Scope, request: Request) -> VerifyOut:
         await mark_monthly_active(session, str(body.razorpay_subscription_id), body.razorpay_payment_id)
     profile = await session.get(m.Profile, scope.user_id)
     return VerifyOut(plan=profile.plan if profile else Plan.PRO)
+
+
+async def _mine(session: AsyncSession, user_id: uuid.UUID) -> MineOut:
+    rows = (
+        (
+            await session.execute(
+                select(m.Payment)
+                .where(m.Payment.user_id == user_id, m.Payment.status != "created")
+                .order_by(m.Payment.created_at.desc())
+                .limit(50)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    profile = await session.get(m.Profile, user_id)
+    monthly = next((r.status for r in rows if r.kind == MONTHLY), None)
+    return MineOut(
+        plan=profile.plan if profile else Plan.FREE,
+        lifetime=any(r.kind == LIFETIME and r.status == "paid" for r in rows),
+        monthly=monthly,
+        payments=[
+            PaymentLine(
+                kind=r.kind,
+                status=r.status,
+                amount=r.amount,
+                currency=r.currency,
+                paid_at=r.paid_at,
+                created_at=r.created_at,
+            )
+            for r in rows
+        ],
+    )
+
+
+@router.get("/razorpay/mine")
+async def mine(scope: Scope) -> MineOut:
+    """Your plan and payments (newest first), for the account page. Orders never paid are left out."""
+    await scope.ensure_profile()
+    return await _mine(scope.session, scope.user_id)
+
+
+@router.post("/razorpay/cancel")
+async def cancel_monthly(scope: Scope, request: Request) -> MineOut:
+    """Stop Monthly at the end of the period already paid for. Pro stays on until then."""
+    client = _client(settings_of(request))
+    row = await scope.session.scalar(
+        select(m.Payment)
+        .where(m.Payment.user_id == scope.user_id, m.Payment.kind == MONTHLY, m.Payment.status == "active")
+        .order_by(m.Payment.created_at.desc())
+    )
+    if row is None or not row.subscription_id:
+        raise HTTPException(status.HTTP_409_CONFLICT, "You have no active Monthly plan.")
+    try:
+        await client.cancel_subscription(row.subscription_id)
+    except RazorpayError as exc:
+        log.warning("razorpay_cancel_failed", error=str(exc))
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Could not cancel right now. Try again in a minute.") from None
+    row.status = "cancelling"
+    log.info("monthly_cancel_requested", user_id=str(scope.user_id))
+    return await _mine(scope.session, scope.user_id)
 
 
 @router.post("/razorpay/webhook", include_in_schema=False)

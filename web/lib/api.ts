@@ -491,6 +491,22 @@ export interface CheckoutStart {
   email: string | null;
 }
 
+export interface PaymentLine {
+  kind: 'lifetime' | 'monthly';
+  status: string;
+  amount: number;
+  currency: string;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface MyPayments {
+  plan: 'free' | 'pro' | 'internal';
+  lifetime: boolean;
+  monthly: 'active' | 'cancelling' | 'cancelled' | 'failed' | null;
+  payments: PaymentLine[];
+}
+
 export interface PaymentProof {
   razorpay_payment_id: string;
   razorpay_signature: string;
@@ -505,8 +521,8 @@ export const api = {
   me: () => request<Me>('/me'),
   updateMe: (body: Partial<Omit<Me, 'id' | 'email' | 'plan' | 'role'>>) => send<Me>('PATCH', '/me', body),
   billing: () => request<Billing>('/billing'),
-  checkout: () => send<{ url: string }>('POST', '/billing/checkout'),
-  portal: () => send<{ url: string }>('POST', '/billing/portal'),
+  myPayments: () => request<MyPayments>('/billing/razorpay/mine'),
+  cancelMonthly: () => send<MyPayments>('POST', '/billing/razorpay/cancel'),
   exportData: () => request<unknown>('/me/export'),
   deleteAccount: () => send<void>('DELETE', '/me'),
   takedown: (body: { url?: string | null; author_handle?: string | null; reason: string; contact?: string | null }) =>

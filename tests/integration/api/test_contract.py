@@ -80,6 +80,7 @@ def test_v1_contract(case: schemathesis.Case) -> None:
         "/api/v1/billing/portal",
         "/api/v1/billing/razorpay/checkout",
         "/api/v1/billing/razorpay/verify",
+        "/api/v1/billing/razorpay/cancel",
     ):
         return
     # `cursor` is an opaque server-issued token: arbitrary strings are rightly rejected (422),

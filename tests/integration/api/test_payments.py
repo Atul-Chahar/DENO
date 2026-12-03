@@ -46,6 +46,9 @@ class FakeRazorpay:
         FakeRazorpay.orders.append(order)
         return order
 
+    async def cancel_subscription(self, subscription_id: str) -> dict[str, Any]:
+        return {"id": subscription_id, "status": "active"}
+
     async def create_subscription(self, *, plan_id: str, notes: dict[str, str]) -> dict[str, Any]:
         return {"id": f"sub_{uuid.uuid4().hex[:14]}", "plan_id": plan_id}
 
@@ -201,6 +204,14 @@ async def test_monthly_ends_back_to_free_unless_lifetime_is_owned(
     raw, h = _hook({"event": "subscription.activated", "payload": sub}, "evt_a")
     await client.post("/api/v1/billing/razorpay/webhook", content=raw, headers=h)
     assert await _plan(maker, user_id) == Plan.PRO
+
+    mine = (await client.get("/api/v1/billing/razorpay/mine", headers=headers)).json()
+    assert (mine["plan"], mine["monthly"], mine["lifetime"]) == ("pro", "active", False)
+    res = await client.post("/api/v1/billing/razorpay/cancel", headers=headers)
+    assert res.status_code == 200, res.text
+    assert res.json()["monthly"] == "cancelling"
+    assert await _plan(maker, user_id) == Plan.PRO  # stays on until the paid period ends
+    assert (await client.post("/api/v1/billing/razorpay/cancel", headers=headers)).status_code == 409
 
     raw, h = _hook({"event": "subscription.cancelled", "payload": sub}, "evt_b")
     await client.post("/api/v1/billing/razorpay/webhook", content=raw, headers=h)
