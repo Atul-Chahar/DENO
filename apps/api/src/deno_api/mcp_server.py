@@ -44,7 +44,7 @@ from deno_core.logging import get_logger
 from deno_core.runqueue import Place, ensure_room, run_queue
 from deno_core.settings import Settings
 from deno_gates import GateContext, compute_adaptive_threshold, run_gates, score_quality
-from deno_studio import get_doc, list_docs, media, rulebook, search_docs
+from deno_studio import get_doc, list_docs, media, personas, rulebook, search_docs
 
 log = get_logger(__name__)
 
@@ -55,6 +55,9 @@ INSTRUCTIONS = """Deno is a video studio for the person's own AI: YouTubers, mar
 ask for a video and you make it, with Deno's playbooks, recipes, styles, licensed media and review loop. Rendering
 runs on their machine with the Deno Studio kit (Claude Code plugin `deno-studio`; `studio` command). Everything
 saved here shows up on their dashboard.
+
+Start with get_my_profile: what they make (YouTube, marketing, a startup, a personal brand) and their plan. Suggest
+the recipes and first steps it lists. If they haven't said what they make, ask once and save it with set_my_persona.
 
 Video and images: get_playbook and list_styles first, search_recipes for a format, search_media for licensed
 stock/SFX/music, then build and render with the kit. save_video stores a version (idea_id optional: without one it
@@ -96,7 +99,12 @@ class SupabaseOAuthVerifier:
             scopes=str(claims.get("scope") or "").split(),
             expires_at=claims.get("exp"),
             subject=str(user_id),
-            claims={"iss": claims.get("iss"), "aal": user.aal},
+            # What they make, as the dashboard saved it in Supabase user_metadata (fallback for get_my_profile).
+            claims={
+                "iss": claims.get("iss"),
+                "aal": user.aal,
+                "persona": (claims.get("user_metadata") or {}).get("persona"),
+            },
         )
 
 
@@ -488,6 +496,50 @@ def build_mcp(app: FastAPI, settings: Settings) -> tuple[MCPServer[Any], Starlet
                 "fix": blocking[:12],
                 "quality": quality,
             }
+
+        return await as_founder(work, "write")
+
+    # ------------------------------------------------------------------ about the person
+
+    @mcp.tool(title="About me: what I make and my plan", annotations=READ_ONLY)
+    async def get_my_profile() -> dict[str, Any]:
+        """Who you are making videos for: what they make (persona), the recipes and skills to start with, the
+        formats that fit, first prompts to offer, and their plan (free = a short end card on finished videos;
+        pro = none). Call it at the start of a session and tailor your suggestions to it."""
+        token = get_access_token()
+        claimed = (token.claims or {}).get("persona") if token is not None else None
+
+        async def work(scope: UserScope, _client: str | None) -> dict[str, Any]:
+            profile = await scope.ensure_profile()
+            stored = (profile.studio_prefs or {}).get("persona")
+            found = personas.persona(stored) or personas.persona(claimed)
+            return {
+                "persona": found,
+                "plan": profile.plan.value,
+                "end_card_on_finals": profile.plan.value not in ("pro", "internal"),
+                "dashboard": f"{dashboard}/app/home",
+                **(
+                    {}
+                    if found
+                    else {
+                        "ask": "They haven't said what they make. Ask once: YouTube videos, marketing a product or "
+                        "brand, building a startup, or a personal brand? Then call set_my_persona.",
+                        "choices": list(personas.PERSONA_IDS),
+                    }
+                ),
+            }
+
+        return await as_founder(work)
+
+    @mcp.tool(title="Save what I make")
+    async def set_my_persona(persona: Literal["youtube", "marketing", "founders", "personal"]) -> dict[str, Any]:
+        """Save what the person makes, when they tell you: youtube (YouTube videos and Shorts), marketing (a product
+        or brand), founders (a startup), personal (a personal brand). Their dashboard and your suggestions follow it."""
+
+        async def work(scope: UserScope, _client: str | None) -> dict[str, Any]:
+            profile = await scope.ensure_profile()
+            profile.studio_prefs = {**(profile.studio_prefs or {}), "persona": persona}
+            return {"persona": personas.persona(persona)}
 
         return await as_founder(work, "write")
 

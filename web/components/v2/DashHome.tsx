@@ -47,9 +47,16 @@ export function DashHome({ welcome = false }: { welcome?: boolean }) {
     let off = false;
     const supabase = createClient();
     void (async () => {
-      const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-      const p = data.user?.user_metadata?.persona;
-      if (!off) setPersona(isPersona(p) ? p : null);
+      const [{ data }, me] = await Promise.all([
+        supabase ? supabase.auth.getUser() : Promise.resolve({ data: { user: null } }),
+        api.me().catch(() => null),
+      ]);
+      const saved = me?.persona;
+      const meta = data.user?.user_metadata?.persona;
+      const p = isPersona(saved) ? saved : isPersona(meta) ? meta : null;
+      // Chosen before the API kept it: copy it over once, so Claude's get_my_profile sees it too.
+      if (me && p && saved !== p) void api.updateMe({ persona: p }).catch(() => undefined);
+      if (!off) setPersona(p);
     })();
     void Promise.allSettled([api.studioItems(), api.billing()]).then(([s, b]) => {
       if (off) return;
@@ -66,8 +73,11 @@ export function DashHome({ welcome = false }: { welcome?: boolean }) {
     setPersona(p);
     setEditing(false);
     const supabase = createClient();
-    // Stored on the account (Supabase user metadata), so every device and the AI's tools can read it.
-    if (supabase) await supabase.auth.updateUser({ data: { persona: p } }).catch(() => undefined);
+    // Saved on the profile (what Claude reads through MCP get_my_profile) and in the login's metadata.
+    await Promise.allSettled([
+      api.updateMe({ persona: p }),
+      supabase ? supabase.auth.updateUser({ data: { persona: p } }) : Promise.resolve(),
+    ]);
     setSaving(false);
   }
 

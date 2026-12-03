@@ -89,7 +89,8 @@ known Windows chmod failure, web tsc + eslint, `next build`):**
 
 **Not done / known gaps:** the studio library, review, account and rulebook pages only got the bridge re-theme,
 not a rebuild; Instagram/TikTok creator profiles for `studio study --creator` need `--browser chrome` and were not
-tested; the persona is stored but the MCP does not read it yet; the old `components/workspace/Workspace.tsx`
+tested; the persona is now saved on the profile (`studio_prefs.persona`, `PATCH /me`) and Claude reads it
+through the new MCP tools `get_my_profile` / `set_my_persona` (`deno_studio/personas.py`, 21 tools); the old `components/workspace/Workspace.tsx`
 validation UI and `lib/plans.ts` are unused by the site now.
 
 

@@ -3,13 +3,15 @@
 export interface ToolDoc {
   name: string;
   title: string;
-  group: 'Ideas and validation' | 'Posts' | 'Studio: rules and looks' | 'Studio: media and saving' | 'Studio: review';
+  group: 'About you' | 'Ideas and validation' | 'Posts' | 'Studio: rules and looks' | 'Studio: media and saving' | 'Studio: review';
   writes: boolean;
   args: string;
   does: string;
 }
 
 export const TOOLS: ToolDoc[] = [
+  { name: 'get_my_profile', title: 'About me: what I make and my plan', group: 'About you', writes: false, args: 'none', does: 'What you make (the answer to "What do you make?" on your dashboard), the recipes and skills to start with, formats that fit, first prompts, and your plan. Your AI calls it first and tailors its suggestions.' },
+  { name: 'set_my_persona', title: 'Save what I make', group: 'About you', writes: true, args: 'persona (youtube | marketing | founders | personal)', does: 'Saves what you make when you tell your AI, so your dashboard and its suggestions follow it.' },
   { name: 'list_ideas', title: 'List my ideas', group: 'Ideas and validation', writes: false, args: 'limit (default 20)', does: 'Your ideas, newest first, each with its latest validation: status, verdict and confidence.' },
   { name: 'validate_idea', title: 'Validate an idea', group: 'Ideas and validation', writes: true, args: 'idea (a few sentences; may include a website or GitHub URL)', does: 'Starts a validation. Deno collects public evidence and computes a verdict in about 3 to 4 minutes. Returns a run_id to poll. Counts toward your monthly validations.' },
   { name: 'get_validation', title: 'Check a validation', group: 'Ideas and validation', writes: false, args: 'run_id', does: 'Progress of a validation: queued (with your place in the line), running, awaiting_review (done), succeeded, failed or cancelled.' },

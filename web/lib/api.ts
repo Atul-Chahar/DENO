@@ -478,6 +478,7 @@ export interface Me {
   handles: Handle[];
   voice_preset: string | null;
   notification_prefs: Record<string, boolean>;
+  persona?: 'youtube' | 'marketing' | 'founders' | 'personal' | null;
 }
 
 export interface CheckoutStart {

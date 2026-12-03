@@ -64,7 +64,7 @@ gotchas). Then the doc for the task at hand (map below). Re-check live state bef
 | Web | https://deno-web-eight.vercel.app (Vercel `deno-web`, root `web/`); home `/app/home`, Studio `/app/studio`, public docs `/docs`, `/llms.txt` |
 | API | https://deno-api-swart.vercel.app (Vercel `deno-api`, repo root, region hnd1) — `/readyz`, `/api/v1/*` |
 | Graph runs | `enqueue` joins the run line → Vercel Queues topic `graph-runs` → subscriber `deno_worker/queue.py` (entry shim `server/queues.py`); 2 runs per NIM key execute, the rest wait with their place shown |
-| MCP server | https://deno-api-swart.vercel.app/mcp (19 tools + 5 prompts; OAuth via Supabase OAuth server; consent page `web/app/(auth)/oauth/consent`) |
+| MCP server | https://deno-api-swart.vercel.app/mcp (21 tools + 5 prompts; OAuth via Supabase OAuth server; consent page `web/app/(auth)/oauth/consent`) |
 | Studio plugin | `plugin/` in this public repo: `/plugin marketplace add Atul-Chahar/DENO`, `/plugin install deno-studio@deno`; local CLI `studio` (`plugin/kit/cli.mjs`) |
 | DB / Auth | Supabase project `bfinvyflanpjfzlisspq` (ap-northeast-1); transaction pooler :6543 for the API; migration head 0007; Storage bucket `studio` |
 | Redis | Upstash (SSE events, run leases, **run line `rq:*`**, rate limits, source + media cache) |

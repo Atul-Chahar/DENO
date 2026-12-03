@@ -42,6 +42,8 @@ EXPECTED_TOOLS = {
     "list_studio",
     "get_review_notes",
     "reply_note",
+    "get_my_profile",
+    "set_my_persona",
 }
 HEADERS = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 

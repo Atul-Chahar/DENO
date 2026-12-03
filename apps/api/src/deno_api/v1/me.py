@@ -17,6 +17,7 @@ from deno_core.db import models as m
 from deno_core.errors import UpstreamUnavailable
 from deno_core.logging import get_logger
 from deno_core.settings import Settings, get_settings
+from deno_studio.personas import PERSONA_IDS
 
 router = APIRouter(prefix="/me", tags=["account"])
 log = get_logger(__name__)
@@ -41,6 +42,12 @@ def _stored_handles(raw: Any) -> list[Handle]:
     return handles
 
 
+def _stored_persona(profile: Any) -> Any:
+    """The saved persona, or None: an unexpected stored value must not turn GET /me into a 500."""
+    value = (getattr(profile, "studio_prefs", None) or {}).get("persona")
+    return value if value in PERSONA_IDS else None
+
+
 def _me_out(scope_user_id: Any, email: str | None, profile: Any) -> MeOut:
     return MeOut(
         id=scope_user_id,
@@ -57,6 +64,7 @@ def _me_out(scope_user_id: Any, email: str | None, profile: Any) -> MeOut:
         notification_prefs={k: bool(v) for k, v in (profile.notification_prefs or {}).items()},
         quality_weights=profile.quality_weights,
         quality_threshold=profile.quality_threshold,
+        persona=_stored_persona(profile),
     )
 
 
@@ -74,6 +82,10 @@ async def update_me(body: MeUpdate, scope: Scope, user: Annotated[AuthUser, Depe
         changes["handles"] = [h.model_dump() for h in body.handles]
     if "notification_prefs" in changes and body.notification_prefs is not None:
         changes["notification_prefs"] = {**(profile.notification_prefs or {}), **body.notification_prefs}
+    if "persona" in changes:  # kept with the other Studio preferences, not a column of its own
+        prefs = {k: v for k, v in (profile.studio_prefs or {}).items() if k != "persona"}
+        persona = changes.pop("persona")
+        profile.studio_prefs = {**prefs, "persona": persona} if persona else prefs
     for key, value in changes.items():
         setattr(profile, key, value or None if isinstance(value, str) else value)
     await scope.session.flush()

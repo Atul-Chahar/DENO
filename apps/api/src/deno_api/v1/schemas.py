@@ -261,6 +261,9 @@ class MeOut(BaseModel):
     notification_prefs: dict[str, bool] = Field(default_factory=dict)
     quality_weights: dict[str, float] | None = Field(default=None, description="Per-dimension quality weights (0-3)")
     quality_threshold: int | None = Field(default=None, description="Custom quality threshold (5-9)")
+    persona: Literal["youtube", "marketing", "founders", "personal"] | None = Field(
+        default=None, description="What the person makes (the dashboard's first question)"
+    )
 
 
 # strict: a JSON `false` must not be stored as weight 0.0.
@@ -311,6 +314,9 @@ class MeUpdate(BaseModel):
         "default weight; unknown dimensions are rejected.",
     )
     quality_threshold: int | None = Field(default=None, ge=5, le=9, description="Custom quality threshold (5-9)")
+    persona: Literal["youtube", "marketing", "founders", "personal"] | None = Field(
+        default=None, description="What the person makes; Claude tailors its suggestions to it (MCP get_my_profile)"
+    )
 
     @model_validator(mode="after")
     def _some_dimension_counts(self) -> MeUpdate:

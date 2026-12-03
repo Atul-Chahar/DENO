@@ -72,7 +72,9 @@ Step 2. Check that it worked
 Call the Deno tool "list_studio". If it returns my videos, or an empty list, the connection works. If the tool is missing, tell me to start a new chat. If sign-in fails, tell me to disconnect ${BRAND} in the connector settings and connect again.
 
 Step 3. Tell me what I can do now
-In four short lines, offer me these and ask which I want first:
+Call get_my_profile. If it says what I make, offer its three first prompts and ask which I want first. If it doesn't,
+ask me once what I make (YouTube videos, marketing a product or brand, a startup, or a personal brand), save it with
+set_my_persona, then offer the matching prompts. If those tools are missing, in four short lines offer me these:
 1. Find what is going viral in my niche and write three hooks in the same pattern (studio viral, needs Claude Code).
 2. Turn a raw clip of me talking into a finished short (the "looks" playbook: Billboard, Punch, Sideline, Serif, Spotlight, Collage).
 3. Make a video from an idea: a launch film, an explainer, a story or a reel (Claude Code with the deno-studio plugin).
