@@ -34,9 +34,8 @@ kinora_install() {
   fi
 
   say "Adding the ${BRAND} marketplace..."
-  if ! claude plugin marketplace add ${PLUGIN_REPO} >/dev/null 2>&1; then
-    claude plugin marketplace update deno >/dev/null 2>&1 || true
-  fi
+  # Already added before? Then refresh it, so a second run picks up the newest version.
+  claude plugin marketplace add ${PLUGIN_REPO} >/dev/null 2>&1 || claude plugin marketplace update deno >/dev/null 2>&1 || true
 
   say "Installing the deno-studio plugin..."
   if ! claude plugin install deno-studio@deno; then
@@ -46,6 +45,7 @@ kinora_install() {
     say "  /plugin install deno-studio@deno"
     return 1
   fi
+  claude plugin update deno-studio@deno >/dev/null 2>&1 || true
 
   echo
   echo "Done. Start a new chat in Claude Code (or quit and reopen it) and ask for a video, for example:"
@@ -95,6 +95,7 @@ export const INSTALL_PS1_SCRIPT = `# ${BRAND} installer for Claude Code (Windows
     Say "  /plugin install deno-studio@deno"
     return
   }
+  & claude plugin update deno-studio@deno *> $null
 
   Write-Host ""
   Write-Host "Done. Start a new chat in Claude Code (or quit and reopen it) and ask for a video, for example:"

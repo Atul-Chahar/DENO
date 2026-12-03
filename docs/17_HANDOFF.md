@@ -64,7 +64,8 @@ known Windows chmod failure, web tsc + eslint, `next build`):**
   "Read <site>/install and set up Kinora for me" in Claude Code does the whole setup; `/install.sh` and
   `/install.ps1` (`web/lib/installers.ts`) add the plugin with `claude plugin marketplace add` + `claude plugin
   install deno-studio@deno` and check Node. Tested with a fake `claude` on PATH (success, failed install, no Claude
-  Code) in bash and Windows PowerShell; not run against a real fresh machine yet. The setup prompt now says the
+  Code) in bash and Windows PowerShell, then with the real Claude Code in a throwaway `CLAUDE_CONFIG_DIR`
+  (installs and enables `deno-studio@deno`; a second run is safe and updates it). The setup prompt now says the
   brand, sends people to sign-in instead of sign-up first, and checks the connection with `list_studio`.
 - Homepage: 4-step "Add it to Claude" section (`components/v2/Install.tsx`, copy buttons, Mac/Windows tabs picked
   from the visitor's system), two-column FAQ with 11 questions (`components/v2/Faq.tsx`, data in `FAQ`), hand-drawn
