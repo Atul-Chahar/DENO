@@ -56,6 +56,7 @@ export function Header({ offer }: { offer: Offer }) {
           <a href="#who">Who it&apos;s for</a>
           <a href="#recipes">Recipes</a>
           <a href="#how">How it works</a>
+          <a href="#install">Install</a>
           <a href="#pricing">Pricing</a>
           <a href="#faq">FAQ</a>
         </nav>

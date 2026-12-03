@@ -1,22 +1,32 @@
 /** Public addresses and the one-paste setup prompt, shared by the landing page, docs and dashboard. */
 
+import { BRAND } from '@/lib/v2/content';
+
 export const MCP_URL = 'https://deno-api-swart.vercel.app/mcp';
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://deno-web-eight.vercel.app').replace(/\/$/, '');
 export const PLUGIN_REPO = 'Atul-Chahar/DENO';
 
+/** One line to paste into Claude Code; it fetches /install (the setup prompt below) and does every step. */
+export const INSTALL_LINE = `Read ${SITE_URL}/install and set up ${BRAND} for me`;
+/** The same install without Claude: scripts served by app/install.sh and app/install.ps1. */
+export const INSTALL_SH = `curl -fsSL ${SITE_URL}/install.sh | bash`;
+export const INSTALL_PS1 = `irm ${SITE_URL}/install.ps1 | iex`;
+/** For apps where the plugin can't be installed: add the MCP server by hand. */
+export const MCP_ADD = `claude mcp add --transport http deno ${MCP_URL} -s user`;
+
 /**
- * A prompt a founder pastes into any AI agent so the agent sets Deno up by itself.
+ * A prompt a founder pastes into any AI agent so the agent sets everything up by itself.
  * Keep it self-contained: the agent may have no web access, so every step is spelled out here.
  */
-export const SETUP_PROMPT = `Set up Deno for me.
+export const SETUP_PROMPT = `Set up ${BRAND} for me.
 
-Deno is a video studio for my AI, with an MCP server and a local "studio" command. Once it is connected, you (my AI) can find what is going viral in my niche, study how a creator edits, turn my raw clips into finished shorts, and make videos, reels and carousels from an idea: script, licensed footage, voice-over, captions, motion graphics and music, rendered on my computer and saved to my Deno dashboard.
+${BRAND} is a video studio for my AI, with an MCP server and a local "studio" command. Its plugin is called deno-studio and its MCP server is called Deno. Once it is connected, you (my AI) can find what is going viral in my niche, study how a creator edits, turn my raw clips into finished shorts, and make videos, reels and carousels from an idea: script, licensed footage, voice-over, captions, motion graphics and music, rendered on my computer and saved to my ${BRAND} dashboard.
 
 Facts you need
 - MCP server address: ${MCP_URL}
 - Transport: Streamable HTTP.
-- Sign-in: OAuth in my browser with my Deno account. There is no API key. Never ask me for a password or a token.
-- I need a free Deno account first: ${SITE_URL}/auth?mode=signup
+- Sign-in: OAuth in my browser. There is no API key. Never ask me for a password or a token.
+- If I have no account yet, the sign-in page lets me make a free one (no card): ${SITE_URL}/auth?mode=signup
 - Full docs in plain text: ${SITE_URL}/llms-full.txt
 
 Step 1. Work out which app you are running in, then follow the matching section. If you are not sure, ask me.
@@ -44,22 +54,22 @@ C) Claude Desktop or claude.ai (you cannot add connectors yourself)
 Give me these exact clicks:
 1. Open Settings, then Connectors.
 2. Click "Add custom connector".
-3. Name: Deno. Address: ${MCP_URL}
-4. Click Connect, sign in to Deno, then press Allow.
+3. Name: ${BRAND}. Address: ${MCP_URL}
+4. Click Connect, sign in to ${BRAND}, then press Allow.
 5. Start a new chat so the tools load.
 
 D) ChatGPT (you cannot add connectors yourself)
 Give me these exact clicks:
 1. Open Settings, then Connectors (it may be under "Apps and connectors").
 2. Create a new connector with the address ${MCP_URL} and choose OAuth.
-3. Sign in to Deno and press Allow.
+3. Sign in to ${BRAND} and press Allow.
 4. Start a new chat so the tools load.
 
 E) Any other MCP client
 Add a remote MCP server with the address above (Streamable HTTP, OAuth). If the client only supports local servers, use: npx mcp-remote ${MCP_URL}
 
 Step 2. Check that it worked
-Call the Deno tool "list_ideas". If it returns my ideas, or an empty list, the connection works. If the tool is missing, tell me to start a new chat. If sign-in fails, tell me to disconnect Deno in the connector settings and connect again.
+Call the Deno tool "list_studio". If it returns my videos, or an empty list, the connection works. If the tool is missing, tell me to start a new chat. If sign-in fails, tell me to disconnect ${BRAND} in the connector settings and connect again.
 
 Step 3. Tell me what I can do now
 In four short lines, offer me these and ask which I want first:
@@ -70,9 +80,9 @@ In four short lines, offer me these and ask which I want first:
 
 Rules while you work
 - Do one step at a time and show me the result before the next one.
-- Do not invent numbers, quotes or features. Use only what Deno returns or what I tell you.
+- Do not invent numbers, quotes or features. Use only what ${BRAND} returns or what I tell you.
 - Study other creators' style only; never reuse their footage, music or scripts in my videos.
-- Deno never posts for me. Do not try to post anything on my behalf.`;
+- ${BRAND} never posts for me. Do not try to post anything on my behalf.`;
 
 /** Prompts a founder can paste once Deno is connected. */
 export const STARTER_PROMPTS: { tag: string; tone: 'green' | 'peach' | 'blue' | 'amber'; text: string }[] = [

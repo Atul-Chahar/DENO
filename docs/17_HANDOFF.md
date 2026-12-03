@@ -46,12 +46,29 @@ known Windows chmod failure, web tsc + eslint, `next build`):**
    Technical names (`deno` MCP server, `deno-studio` plugin, `deno-api` URLs) are unchanged on purpose.
 2. **Prices** (placeholders in `PRICE`): $49 founding ladder → $79 → $119 → $149, $19/month, India $19, free plan
    contents. Checkout is not built (Razorpay account needed); every buy button goes to sign-up.
-3. **Next.js security upgrade**: `next build` warns that Next 16.4.1 has a known vulnerability. Not upgraded.
+3. ~~Next.js security upgrade~~ done: `next` 16.4.1 → 16.4.6 (patch release; `npm audit` was 7 moderate Next.js
+   advisories + 1 high in `source-map-js`, now 0). `next build`, tsc and eslint pass.
 4. **Push and PR**: commits are local on `feat/new-homepage`. Open a PR against `main` when happy.
 5. Re-run `studio viral` and refresh reel stats (`STATS_DATE`, `VIRAL_DATE`) just before launch.
 6. **Read the rewritten Terms and Privacy** (`web/app/(workspace)/legal/`): plain-language drafts for the video
    product (rights to media, studying others for style only, lifetime licence wording). Not legal advice; have them
    checked before taking payments.
+7. **A support email.** The FAQ points to GitHub issues because the only address in the code (`hello@deno.gtm` in
+   the legal pages) is not a real domain. Give me a working address and I will put it in the FAQ and legal pages.
+8. **Disk space on this PC**: C: had under 200 MB free and `npm install` / `next dev` failed with ENOSPC. I cleared
+   only caches (npm cache, `.next`); about 1 GB is free now. Free more before the next big install.
+
+**Later the same day (also local, not pushed):**
+- **One-paste install, free for everyone** (after OrionEdits): `/install` serves the setup prompt as text, so
+  "Read <site>/install and set up Kinora for me" in Claude Code does the whole setup; `/install.sh` and
+  `/install.ps1` (`web/lib/installers.ts`) add the plugin with `claude plugin marketplace add` + `claude plugin
+  install deno-studio@deno` and check Node. Tested with a fake `claude` on PATH (success, failed install, no Claude
+  Code) in bash and Windows PowerShell; not run against a real fresh machine yet. The setup prompt now says the
+  brand, sends people to sign-in instead of sign-up first, and checks the connection with `list_studio`.
+- Homepage: 4-step "Add it to Claude" section (`components/v2/Install.tsx`, copy buttons, Mac/Windows tabs picked
+  from the visitor's system), two-column FAQ with 11 questions (`components/v2/Faq.tsx`, data in `FAQ`), hand-drawn
+  doodles and Kino the mascot (`components/v2/Doodle.tsx`, colour `--doodle`, DESIGN.md rules 11–12). Hero, header
+  and final CTA link to `#install`. Docs quickstart and `/llms-full.txt` show the one-line install.
 
 **Not done / known gaps:** the studio library, review, account and rulebook pages only got the bridge re-theme,
 not a rebuild; Instagram/TikTok creator profiles for `studio study --creator` need `--browser chrome` and were not

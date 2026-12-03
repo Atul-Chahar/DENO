@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { Icon, Logo } from './icons';
 import { useScrollDim } from './scrollDim';
+import { Doodle } from './Doodle';
 
 /**
  * Big statement lines that light up as they cross the middle of the screen, the same scroll-driven
@@ -44,7 +45,7 @@ export function Letter({ brand }: { brand: string }) {
       <p className="v-letter__end">Let <span className="v-pitch__logo" aria-hidden="true"><Logo name="claude" size={40} /></span> Claude<br />make your videos.</p>
       <div className="v-letter__sig">
         <span className="v-letter__avatar" aria-hidden="true">AC</span>
-        <span><b>Atul Chahar</b><em>Founder, {brand}</em></span>
+        <span><b>Atul Chahar <Doodle name="heart" size={16} className="v-doodle--inline" /></b><em>Founder, {brand}</em></span>
       </div>
     </div>
   );

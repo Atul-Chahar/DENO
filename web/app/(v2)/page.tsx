@@ -1,6 +1,9 @@
 import { Clone } from '@/components/v2/Clone';
+import { Doodle } from '@/components/v2/Doodle';
 import { Editor } from '@/components/v2/Editor';
+import { Faq } from '@/components/v2/Faq';
 import { HeroRow } from '@/components/v2/HeroRow';
+import { Install } from '@/components/v2/Install';
 import { PersonaTabs } from '@/components/v2/PersonaTabs';
 import { CompareTable, Tokens } from '@/components/v2/Compare';
 import { Letter, Pitch } from '@/components/v2/Pitch';
@@ -11,7 +14,7 @@ import { headers } from 'next/headers';
 import { BrandMark, Header, TopBar } from '@/components/v2/Chrome';
 import { OfferModal } from '@/components/v2/OfferModal';
 import { Pricing } from '@/components/v2/Pricing';
-import { BRAND, FAQ, FORMATS, REELS, offerFor } from '@/lib/v2/content';
+import { BRAND, FORMATS, REELS, offerFor } from '@/lib/v2/content';
 
 const reel = (id: string) => {
   const r = REELS.find((x) => x.id === id);
@@ -55,7 +58,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
           <div className="v-wrap">
             <div className="v-hero__top">
               <div className="v-pills">
-                <a className="v-pill" href="#how"><span className="v-pill__tag">New</span>The {BRAND} MCP for Claude is here <Icon name="arrowRight" size={12} /></a>
+                <a className="v-pill" href="#install"><span className="v-pill__tag">New</span>The {BRAND} MCP for Claude is here <Icon name="arrowRight" size={12} /></a>
                 <span className="v-pill"><span className="v-pill__tag v-pill__tag--dark">Best</span>AI video maker for Reels, Shorts, TikTok and YouTube</span>
               </div>
               <h1 id="hero-title" className="v-h1">
@@ -74,7 +77,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
               </ul>
               <div className="v-hero__ctas">
                 <a className="v-btn v-btn--primary v-btn--lg" href="#pricing">Get Lifetime deal <Icon name="arrowRight" size={16} /></a>
-                <a className="v-btn v-btn--secondary v-btn--lg" href="#how"><Logo name="claude" size={18} />Add it to Claude</a>
+                <a className="v-btn v-btn--secondary v-btn--lg" href="#install"><Logo name="claude" size={18} />Add it to Claude · free</a>
               </div>
             </div>
           </div>
@@ -105,6 +108,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
         <section id="viral" className="v-section" aria-labelledby="viral-title">
           <div className="v-wrap v-wrap--wide">
             <div className="v-head">
+              <Doodle name="trend" size={46} className="v-head__doodle v-head__doodle--r" />
               <span className="v-eyebrow">Research</span>
               <h2 id="viral-title" className="v-h2">Find viral content<br /><span className="v-soft">in your niche.</span></h2>
               <p className="v-lead">Your AI searches what is already getting views in your niche, ranks it, and tells you why it works. Then it writes your hooks in the same pattern.</p>
@@ -117,6 +121,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
         <section id="who" className="v-section v-section--tint" aria-labelledby="who-title">
           <div className="v-wrap v-wrap--wide">
             <div className="v-head">
+              <Doodle name="heart" size={30} className="v-head__doodle v-head__doodle--l" />
               <span className="v-eyebrow">Who it&apos;s for</span>
               <h2 id="who-title" className="v-h2">One tool.<br /><span className="v-soft">Set up for what you make.</span></h2>
               <p className="v-lead">Tell it who you are when you sign up. You get the recipes, hooks and styles for your kind of video.</p>
@@ -130,7 +135,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
           <div className="v-wrap v-wrap--wide">
             <div className="v-head v-head--split">
               <div>
-                <span className="v-eyebrow">The recipes</span>
+                <span className="v-eyebrow">The recipes <Doodle name="sparkle" size={20} className="v-doodle--inline" /></span>
                 <h2 id="recipes-title" className="v-h2">Make videos like these.<br /><span className="v-soft">14 recipes. 8 styles.</span></h2>
               </div>
               <p className="v-lead">Each card is a real video by another creator, with the {BRAND} recipe that makes that kind of video. Name it in Claude and that is the brief.</p>
@@ -160,13 +165,11 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
             </div>
             <Editor />
             <p className="v-small v-center v-ed__credit">The preview plays a real reel by @{reel('DceFNdVM-NG').handle}, the kind of video this recipe makes.</p>
-            <ol className="v-steps3 v-steps3--dark">
-              <li><span>01</span><b>Add it to Claude</b><p>Paste one line into Claude Code. It installs the rest.</p><code>Set up {BRAND} for me.</code></li>
-              <li><span>02</span><b>Say what you want</b><p>Like you would brief an editor. It asks before it guesses.</p></li>
-              <li><span>03</span><b>Review and post</b><p>Watch it on your computer, ask for changes, export in every size.</p></li>
-            </ol>
           </div>
         </section>
+
+        {/* ---------- Add it to Claude (after OrionEdits) ---------- */}
+        <Install />
 
         {/* ---------- Clone a creator ---------- */}
         <Clone />
@@ -176,7 +179,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
           <div className="v-wrap">
             <div className="v-head">
               <span className="v-eyebrow">Light on your limits</span>
-              <h2 id="tokens-title" className="v-h2">More video,<br /><span className="v-soft">fewer Claude tokens.</span></h2>
+              <h2 id="tokens-title" className="v-h2">More video,<br /><span className="v-soft v-underline">fewer Claude tokens.<Doodle name="squiggle" stretch className="v-underline__line" /></span></h2>
               <p className="v-lead">{BRAND} does the heavy lifting on your computer, so Claude spends its tokens on decisions, not on watching your video.</p>
             </div>
             <Tokens />
@@ -188,6 +191,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
         <section className="v-section v-section--tint" aria-labelledby="compare-title">
           <div className="v-wrap v-wrap--wide">
             <div className="v-head">
+              <Doodle name="swirl" size={58} className="v-head__doodle v-head__doodle--l" />
               <span className="v-eyebrow">Compare</span>
               <h2 id="compare-title" className="v-h2">Why not just use CapCut<br /><span className="v-soft">or hire an editor?</span></h2>
               <p className="v-lead">{BRAND} makes the whole video for you like an editor would, keeps every clip editable like an app, and Lifetime is one payment.</p>
@@ -205,19 +209,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
         </section>
 
         {/* ---------- FAQ ---------- */}
-        <section id="faq" className="v-section v-section--tint" aria-labelledby="faq-title">
-          <div className="v-wrap">
-            <div className="v-head"><h2 id="faq-title" className="v-h2">Questions, answered.</h2></div>
-            <div className="v-faq">
-              {FAQ.map((f) => (
-                <details key={f.q}>
-                  <summary>{f.q}<Icon name="plus" size={20} stroke={1.5} /></summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Faq />
 
         {/* ---------- Final CTA ---------- */}
         <section className="v-final" aria-labelledby="final-title">
@@ -225,11 +217,12 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
             <span className="v-final__logos" aria-hidden="true">
               <Logo name="claude" size={22} /><Logo name="instagram" size={22} /><Logo name="tiktok" size={22} /><Logo name="youtube" size={22} /><Logo name="x" size={22} />
             </span>
+            <Doodle name="spark3" size={40} className="v-final__doodle" />
             <h2 id="final-title" className="v-h2">Raw idea in.<br /><span className="v-soft">Finished video out.</span></h2>
             <p className="v-lead">Inside the Claude you already pay for. Pay once, no credits.</p>
             <div className="v-hero__ctas">
               <a className="v-btn v-btn--light v-btn--lg" href="#pricing">Get Lifetime deal <Icon name="arrowRight" size={16} /></a>
-              <a className="v-btn v-btn--ghost v-btn--lg" href="/videos">See more videos</a>
+              <a className="v-btn v-btn--ghost v-btn--lg" href="#install">Start free</a>
             </div>
           </div>
         </section>

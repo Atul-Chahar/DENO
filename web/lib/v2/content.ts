@@ -151,32 +151,48 @@ export const PERSONAS: Persona[] = [
 
 export const FAQ: { q: string; a: string }[] = [
   {
-    q: 'What do I need?',
-    a: 'Claude Code and Node.js on your computer. You paste one line into Claude, and it sets everything up. The first render installs what it needs by itself.',
+    q: 'What is ' + BRAND + '?',
+    a: 'A video studio you add to Claude. Give it an idea, a raw clip of you talking or a creator you like, and it makes a finished video: script, footage, voice-over, captions, motion graphics and music. You add it once, and every video is made on your computer.',
+  },
+  {
+    q: 'What is an MCP, and why does Claude need one?',
+    a: 'MCP is the standard way to give Claude new tools. On its own Claude can write a script, but it cannot cut your clip, find footage you are allowed to use or render a video. ' + BRAND + ' gives it those tools, plus ten video skills that tell it how to use them well.',
+  },
+  {
+    q: 'How do I add it to Claude?',
+    a: 'Paste one line into Claude Code and it sets everything up, or run the one-line installer in your terminal. Both are in the "Add it to Claude" section above. In Claude Desktop, add it as a custom connector.',
+  },
+  {
+    q: 'Is it really free to start?',
+    a: 'Yes. A free account needs no card and gets every recipe, every style and unlimited drafts. Finished videos on the free plan end with a short "Made with ' + BRAND + '" card. Lifetime or Monthly removes it.',
+  },
+  {
+    q: 'What do I give it?',
+    a: 'Whatever you have: one sentence about the video, a raw clip of you talking, your niche so it can research what is working, or the handle of a creator whose editing you like. Add your logo and colours once and it uses them every time.',
+  },
+  {
+    q: 'What do I get back?',
+    a: 'An MP4 ready to post, in 9:16, 1:1 or 16:9, with captions, music and sound effects. You watch it on a review page on your computer, leave notes on any moment, and Claude fixes them.',
+  },
+  {
+    q: 'Which Claude plan do I need?',
+    a: 'Any plan that includes Claude Code (Pro or Max), or Claude Code with an API key. Video work is light on tokens, because the heavy lifting runs on your computer, not inside Claude.',
   },
   {
     q: 'Does it work on Windows?',
-    a: 'Yes. It runs on Windows, macOS and Linux.',
-  },
-  {
-    q: 'Are the videos on this page made with ' + BRAND + '?',
-    a: 'No. They are public posts by the creators named on each one, shown through Instagram. They show the kinds of video you can make with your AI and ' + BRAND + '.',
+    a: 'Yes. It runs on Windows, macOS and Linux. You need Node.js 22 or newer; the first render installs everything else by itself.',
   },
   {
     q: 'Do my videos get uploaded anywhere?',
-    a: 'No. Rendering and review happen on your computer. If you save a version, only a small poster and a contact sheet are stored, never the video file.',
+    a: 'No. Rendering and review happen on your computer. If you save a version to your dashboard, only a small poster and a contact sheet are stored, never the video file.',
   },
   {
     q: 'Can I use the footage and music in my videos?',
     a: 'It uses free sources such as Wikimedia Commons, the Internet Archive and Openverse, and tracks the licence of every clip. Non-commercial or no-derivatives media never goes into a final video.',
   },
   {
-    q: 'Do I pay for AI credits?',
-    a: 'No. Your AI does the thinking on the plan you already pay for, and the rendering runs on your computer. There is nothing to top up.',
-  },
-  {
-    q: 'Can I use it from ChatGPT or Claude Desktop?',
-    a: 'Yes, for planning and writing: any app that supports MCP can connect. Making and rendering the video happens in Claude Code.',
+    q: 'Are the videos on this page made with ' + BRAND + '?',
+    a: 'No. They are public posts by the creators named on each one, shown through Instagram. They show the kinds of video you can make with ' + BRAND + '. It studies a creator\'s style; it never reuses their footage, music or script.',
   },
 ];
 

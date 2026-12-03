@@ -1,4 +1,5 @@
 import { BRAND, PRICE, SIGNUP_URL, type Offer } from '@/lib/v2/content';
+import { Doodle } from './Doodle';
 import { Icon, type IconName } from './icons';
 import { YearCost } from './YearCost';
 
@@ -45,6 +46,7 @@ export function Pricing({ offer }: { offer: Offer }) {
           </div>
 
           <div className="v-plan v-plan--hero">
+            <Doodle name="spark3" size={46} className="v-plan__doodle" />
             <span className="v-plan__ribbon">Best deal · pays for itself in {Math.ceil(offer.price / PRICE.monthlyAnchor)} months</span>
             <span className="v-plan__kicker">{offer.label}</span>
             <h3 className="v-h3">Lifetime</h3>

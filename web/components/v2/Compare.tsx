@@ -1,5 +1,6 @@
 import { BRAND, type Offer } from '@/lib/v2/content';
 import { BrandMark } from './Chrome';
+import { Doodle } from './Doodle';
 import { Icon } from './icons';
 
 /** "More video, fewer Claude tokens" (after OrionEdits' "Light on your limits"). Only what the kit really does. */
@@ -69,7 +70,7 @@ export function CompareTable({ offer }: { offer: Offer }) {
           <div className="v-cmp__us" role="columnheader">
             <span className="v-cmp__badge">Best value</span>
             <span className="v-cmp__brand"><BrandMark size={24} id="cmph" />{BRAND}</span>
-            <span className="v-cmp__price"><s>${offer.was}</s><b>${offer.price}</b><em>once</em></span>
+            <span className="v-cmp__price"><s>${offer.was}</s><b>${offer.price}</b><em>once</em><Doodle name="ring" stretch className="v-cmp__ring" /></span>
           </div>
           {OTHERS.map((o) => (
             <div key={o.name} className="v-cmp__other" role="columnheader">

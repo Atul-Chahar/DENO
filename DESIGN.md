@@ -20,6 +20,8 @@ no radius, serif + mono, lime). Users said that look felt confusing: too much te
 8. **No gradients.** Flat colours only; the one texture allowed is hairline stripes (licence card, waveforms).
 9. **Pricing levers, all honest:** free plan, monthly price as the anchor, first-year saving, country price (India), public price ladder with real seat counts, a first-visit offer that opens once. Never a countdown or invented counts.
 10. **Videos are big and clean.** Instagram examples play in Instagram's own player, cropped to the video, with an "i" button for credit. Never re-host other people's videos.
+11. **Doodles for personality, not decoration everywhere.** Hand-drawn strokes (`components/v2/Doodle.tsx`: burst, arrow, squiggle underline, ring, sparkle, heart, swirl, trend, spark lines) and Kino, the clapperboard mascot, in `--doodle` only. At most one per section, only where a section is plain (headings, the price ring, the FAQ). No text in doodles, no handwriting fonts. Hidden from screen readers.
+12. **Install is free and public.** The one-line install (`/install`, `/install.sh`, `/install.ps1`) is on the homepage for everyone, no card; paying only removes the end card on finals.
 
 ## Colour
 | Token | Light | Dark | Role |
@@ -33,8 +35,9 @@ no radius, serif + mono, lime). Users said that look felt confusing: too much te
 | `--line` | `rgba(22,22,21,.10)` | `rgba(243,242,238,.10)` | Card borders, dividers |
 | `--line-strong` | `rgba(22,22,21,.18)` | `rgba(243,242,238,.20)` | Input borders, secondary button border |
 | `--accent` | `#4B4FE0` | `#7C80FF` | Indigo. Only the small "New" / "Best deal" tags. Never text, never headings. |
-| `--accent-soft` | `#ECECFD` | `#1E1F45` | Reserved |
-| `--accent-ink` | `#3A3DC4` | `#A9ACFF` | Reserved |
+| `--accent-soft` | `#ECECFD` | `#1E1F45` | Fill of prompt bubbles and skill chips in the install steps; badges |
+| `--accent-ink` | `#3A3DC4` | `#A9ACFF` | Text on `--accent-soft` (skill chips) |
+| `--doodle` | `#E2683C` | `#F08A5D` | Coral. Hand-drawn doodles and the mascot's cheeks only. Never text. |
 | `--success` | `#2F8A45` | `#5BC274` | Rendered, saved, paid |
 | `--warning` | `#B7791F` | `#E3A94A` | Draft-only licence, low credits |
 | `--danger` | `#C6362B` | `#F0655A` | Errors, destructive actions |

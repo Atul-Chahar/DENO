@@ -20,6 +20,7 @@
   --accent: #4B4FE0;
   --accent-soft: #ECECFD;
   --accent-ink: #3A3DC4;
+  --doodle: #E2683C;    /* hand-drawn doodles only (DESIGN.md §11), never text */
   --success: #2F8A45;
   --warning: #B7791F;
   --danger: #C6362B;
@@ -94,6 +95,7 @@
   --accent: #7C80FF;
   --accent-soft: #1E1F45;
   --accent-ink: #A9ACFF;
+  --doodle: #F08A5D;
   --success: #5BC274;
   --warning: #E3A94A;
   --danger: #F0655A;

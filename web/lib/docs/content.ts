@@ -6,7 +6,7 @@
  * tool behaviour comes from apps/api/src/deno_api/mcp_server.py, kit commands from plugin/kit/cli.mjs.
  */
 
-import { MCP_URL, PLUGIN_REPO, SITE_URL } from '@/lib/site';
+import { INSTALL_LINE, INSTALL_PS1, INSTALL_SH, MCP_URL, PLUGIN_REPO, SITE_URL } from '@/lib/site';
 
 export type Block =
   | { t: 'p'; text: string }
@@ -83,19 +83,27 @@ export const DOCS: DocPage[] = [
     lead: 'Connect Deno to your AI app and make your first video. Setup takes about two minutes.',
     group: 'Get started',
     blocks: [
+      { t: 'h2', text: 'Fastest: one line in Claude Code' },
+      { t: 'p', text: 'Paste this into Claude Code. Claude reads the steps and runs them, asking before each command.' },
+      { t: 'code', code: INSTALL_LINE },
+      { t: 'p', text: 'Or run the installer yourself. In Terminal on macOS or Linux:' },
+      { t: 'code', code: INSTALL_SH },
+      { t: 'p', text: 'In PowerShell on Windows:' },
+      { t: 'code', code: INSTALL_PS1 },
+      { t: 'p', text: 'Both add the `deno-studio` plugin (the MCP server, the video skills and the `studio` command) and check that Node 22 or newer is installed. Then start a new chat. Using another app? Copy the prompt below instead.' },
       { t: 'setupPrompt' },
       { t: 'note', text: `**Are you an AI agent setting this up for someone?** Read [${SITE_URL}/llms-full.txt](/llms-full.txt). It has every page of these docs in plain text.` },
       { t: 'h2', text: 'Before you start' },
       { t: 'ul', items: [
-        'A free account. [Create one](/auth?mode=signup).',
+        'A free account, no card. Claude opens the sign-in page the first time it needs it, or [create one now](/auth?mode=signup).',
         'Claude Code for video (Node 22 or newer; the kit installs its own ffmpeg). Claude Desktop, ChatGPT or Cursor for planning and writing.',
       ] },
       { t: 'h2', text: 'Step 1. Connect your AI app' },
       { t: 'p', text: 'The setup prompt above does this for you. To do it by hand, pick the app you use.' },
       { t: 'setupTabs' },
       { t: 'h2', text: 'Step 2. Check it worked' },
-      { t: 'p', text: 'Start a new chat and ask this. Your AI should answer with your projects, or say you have none yet.' },
-      { t: 'say', text: 'List my Deno projects.' },
+      { t: 'p', text: 'Start a new chat and ask this. Your AI should list your saved videos, or say you have none yet.' },
+      { t: 'say', text: 'List my Deno videos.' },
       { t: 'h2', text: 'Step 3. Make something' },
       { t: 'cards', items: [
         { title: 'Find what works', text: '"Find what is going viral in my niche and write three hooks."', href: '/docs/find-viral' },
