@@ -1,48 +1,16 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Icon, Logo } from './icons';
-
-/** The keyframes in v2.css as a function: progress p (0..1 through the line's view timeline) → opacity, grey. */
-function dim(p: number, out: boolean): [number, number] {
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.min(1, Math.max(0, t));
-  if (!out && p < 0.44) return p < 0.32 ? [0.3, 1] : [lerp(0.3, 1, (p - 0.32) / 0.12), lerp(1, 0, (p - 0.32) / 0.12)];
-  if (p <= 0.62) return [1, 0];
-  return p < 0.74 ? [lerp(1, 0.3, (p - 0.62) / 0.12), lerp(0, 1, (p - 0.62) / 0.12)] : [0.3, 1];
-}
+import { useScrollDim } from './scrollDim';
 
 /**
  * Big statement lines that light up as they cross the middle of the screen, the same scroll-driven
- * effect as slideshow.sh: CSS animation-timeline: view() (styles in v2.css under "Pitch"). Browsers without
- * scroll timelines get the same curve from a scroll listener.
+ * effect as slideshow.sh (styles in v2.css under "Pitch", JS fallback in scrollDim.ts).
  */
 export function Pitch() {
   const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = root.current;
-    if (!el || CSS.supports('animation-timeline: view()')) return;
-    const lines = Array.from(el.querySelectorAll<HTMLElement>('.v-dim, .v-dim-out'));
-    let raf = 0;
-    const paint = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      for (const line of lines) {
-        const r = line.getBoundingClientRect();
-        const p = (vh - r.top) / (vh + r.height); // 0 when it enters at the bottom, 1 when it leaves at the top
-        const [o, g] = dim(p, line.classList.contains('v-dim-out'));
-        line.style.setProperty('--o', String(o));
-        line.style.setProperty('--g', String(g));
-      }
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    el.classList.add('is-js');
-    paint();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
-  }, []);
-
+  useScrollDim(root);
   return (
     <div ref={root} className="v-pitch v-reveal">
       <p className="v-dim-out">
@@ -60,6 +28,24 @@ export function Pitch() {
       <p className="v-dim">
         Rendered on <span className="v-word" data-tone="violet"><Icon name="monitor" size={24} stroke={2} />your computer</span>. Your videos never leave it.
       </p>
+    </div>
+  );
+}
+
+/** The founder's note (after slideshow.sh's "I built slideshow because…"), same scroll-lit lines. */
+export function Letter({ brand }: { brand: string }) {
+  const root = useRef<HTMLDivElement>(null);
+  useScrollDim(root);
+  return (
+    <div ref={root} className="v-letter v-reveal">
+      <p className="v-dim-out">I built {brand} because one short still takes hours to edit, and every AI editor wants a monthly fee plus credits that run out halfway through the edit.</p>
+      <p className="v-dim">Your Claude already writes the script. Now it finds what works in your niche, cuts your clips, and makes the whole video on your own computer.</p>
+      <p className="v-dim">You pay once and get every update. No credits, no uploads, and your footage never leaves your machine.</p>
+      <p className="v-letter__end">Let <span className="v-pitch__logo" aria-hidden="true"><Logo name="claude" size={40} /></span> Claude<br />make your videos.</p>
+      <div className="v-letter__sig">
+        <span className="v-letter__avatar" aria-hidden="true">AC</span>
+        <span><b>Atul Chahar</b><em>Founder, {brand}</em></span>
+      </div>
     </div>
   );
 }

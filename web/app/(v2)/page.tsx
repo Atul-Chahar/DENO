@@ -2,7 +2,8 @@ import { Clone } from '@/components/v2/Clone';
 import { Editor } from '@/components/v2/Editor';
 import { HeroRow } from '@/components/v2/HeroRow';
 import { PersonaTabs } from '@/components/v2/PersonaTabs';
-import { Pitch } from '@/components/v2/Pitch';
+import { CompareTable, Tokens } from '@/components/v2/Compare';
+import { Letter, Pitch } from '@/components/v2/Pitch';
 import { Reel } from '@/components/v2/Reel';
 import { Viral } from '@/components/v2/Viral';
 import { Icon, Logo } from '@/components/v2/icons';
@@ -33,14 +34,6 @@ const PLATFORMS: { name: string; logo?: string }[] = [
   { name: 'YouTube & Shorts', logo: 'youtube' },
   { name: 'X', logo: 'x' },
   { name: 'LinkedIn' },
-];
-
-const COMPARE: { row: string; us: string; app: string; credits: string; editor: string }[] = [
-  { row: 'Who does the work', us: 'Your AI, from one sentence', app: 'You, on a timeline', credits: 'Their AI, in their app', editor: 'The editor' },
-  { row: 'How you pay', us: 'Once', app: 'Monthly', credits: 'Monthly, plus credits', editor: 'Per video' },
-  { row: 'Credits that run out', us: 'Never', app: 'On some AI features', credits: 'Yes', editor: 'Not applicable' },
-  { row: 'Where it renders', us: 'Your computer', app: 'Your computer or their cloud', credits: 'Their cloud', editor: 'Their computer' },
-  { row: 'Footage and music', us: 'Free, licence tracked', app: 'Stock library on paid plans', credits: 'Depends on plan', editor: 'You buy it' },
 ];
 
 export default async function NewHome({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -178,57 +171,38 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
         {/* ---------- Clone a creator ---------- */}
         <Clone />
 
-        {/* ---------- Facts ---------- */}
-        <section className="v-section" aria-labelledby="facts-title">
+        {/* ---------- Fewer Claude tokens (after OrionEdits) ---------- */}
+        <section className="v-section" aria-labelledby="tokens-title">
           <div className="v-wrap">
             <div className="v-head">
-              <h2 id="facts-title" className="v-h2">Nothing to top up.<br /><span className="v-soft">Nothing leaves your computer.</span></h2>
+              <span className="v-eyebrow">Light on your limits</span>
+              <h2 id="tokens-title" className="v-h2">More video,<br /><span className="v-soft">fewer Claude tokens.</span></h2>
+              <p className="v-lead">{BRAND} does the heavy lifting on your computer, so Claude spends its tokens on decisions, not on watching your video.</p>
             </div>
-            <div className="v-facts">
-              <div className="v-fact"><b>0</b><span>AI credits</span><p>Your AI works on the plan you already pay for.</p></div>
-              <div className="v-fact"><b>0</b><span>API keys</span><p>Footage, photos, music and sound effects from free sources, out of the box.</p></div>
-              <div className="v-fact"><b>100%</b><span>on your computer</span><p>Rendering and review run locally. Your video never uploads.</p></div>
-              <div className="v-fact"><b>14</b><span>recipes, 8 styles</span><p>Launch films, explainers, stories, data stories, kinetic type and more.</p></div>
-            </div>
+            <Tokens />
+            <p className="v-small v-center v-tok__foot">Your Claude plan lasts longer. Claude does the thinking; {BRAND} does the heavy video work on your computer.</p>
           </div>
         </section>
 
-        {/* ---------- Compare ---------- */}
+        {/* ---------- Compare (after OrionEdits) ---------- */}
         <section className="v-section v-section--tint" aria-labelledby="compare-title">
-          <div className="v-wrap">
+          <div className="v-wrap v-wrap--wide">
             <div className="v-head">
               <span className="v-eyebrow">Compare</span>
-              <h2 id="compare-title" className="v-h2">Why not CapCut,<br /><span className="v-soft">or hire an editor?</span></h2>
+              <h2 id="compare-title" className="v-h2">Why not just use CapCut<br /><span className="v-soft">or hire an editor?</span></h2>
+              <p className="v-lead">{BRAND} makes the whole video for you like an editor would, keeps every clip editable like an app, and Lifetime is one payment.</p>
             </div>
-            <div className="v-table-wrap" role="region" aria-label="Comparison table" tabIndex={0}>
-              <table className="v-table">
-                <thead>
-                  <tr>
-                    <th scope="col"><span className="v-sr">Compared on</span></th>
-                    <th scope="col" className="is-us"><BrandMark size={18} id="cmp" />{BRAND}</th>
-                    <th scope="col">CapCut and similar apps</th>
-                    <th scope="col">Credit-based AI editors</th>
-                    <th scope="col">Hiring an editor</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARE.map((r) => (
-                    <tr key={r.row}>
-                      <th scope="row">{r.row}</th>
-                      <td className="is-us"><span className="v-yes"><Icon name="check" size={12} stroke={3} /></span>{r.us}</td>
-                      <td>{r.app}</td>
-                      <td>{r.credits}</td>
-                      <td>{r.editor}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <CompareTable offer={offer} />
           </div>
         </section>
 
         {/* ---------- Pricing ---------- */}
         <Pricing offer={offer} />
+
+        {/* ---------- Founder's note (after slideshow.sh) ---------- */}
+        <section className="v-section v-section--letter" aria-label="A note from the founder">
+          <div className="v-wrap"><Letter brand={BRAND} /></div>
+        </section>
 
         {/* ---------- FAQ ---------- */}
         <section id="faq" className="v-section v-section--tint" aria-labelledby="faq-title">

@@ -1,5 +1,6 @@
 import { BRAND, type Offer } from '@/lib/v2/content';
 import { Icon } from './icons';
+import { ThemeToggle } from './ThemeToggle';
 
 /** The brand mark: a play button sliced into frames (same drawing as app/icon.svg). */
 export function BrandMark({ size = 24, id = 'm' }: { size?: number; id?: string }) {
@@ -60,6 +61,7 @@ export function Header({ offer }: { offer: Offer }) {
         </nav>
         <div className="v-header__end">
           <a className="v-header__link" href="/auth">Log in</a>
+          <ThemeToggle />
           <a className="v-buy" href="#pricing">Buy · ${offer.price}</a>
         </div>
       </div>
