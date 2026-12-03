@@ -421,6 +421,26 @@ class Quota(Base):
     max_concurrent: Mapped[int] = mapped_column(server_default="1")
 
 
+class Payment(IdMixin, TenantMixin, TimestampMixin, Base):
+    """A Razorpay order (Lifetime) or subscription (Monthly). Private: RLS on, no policies (migration 0007).
+
+    Kept when an account is deleted only as long as the law needs it for accounting; the row holds no card data,
+    just Razorpay's ids, the amount and the state.
+    """
+
+    __tablename__ = "payments"
+    __table_args__ = (Index("ix_payments_kind_status", "kind", "status"),)
+    provider: Mapped[str] = mapped_column(sa.String(16), server_default="razorpay")
+    kind: Mapped[str] = mapped_column(sa.String(16))  # lifetime | monthly
+    status: Mapped[str] = mapped_column(sa.String(16), server_default="created")  # created|paid|active|cancelled|failed
+    amount: Mapped[int]  # minor units (cents, paise)
+    currency: Mapped[str] = mapped_column(sa.String(3))
+    order_id: Mapped[str | None] = mapped_column(sa.String(64), unique=True)
+    subscription_id: Mapped[str | None] = mapped_column(sa.String(64), unique=True)
+    payment_id: Mapped[str | None] = mapped_column(sa.String(64))
+    paid_at: Mapped[datetime | None]
+
+
 class StripeEvent(Base):
     __tablename__ = "stripe_events"
     id: Mapped[str] = mapped_column(sa.String(255), primary_key=True)

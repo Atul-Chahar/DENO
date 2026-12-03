@@ -23,7 +23,8 @@ gotchas). Then the doc for the task at hand (map below). Re-check live state bef
 - **Other creators' videos are never re-hosted**: example reels play in Instagram's own embed with credit; study
   their style only, never reuse their footage, music or scripts.
 - **Payments = Razorpay** (decided 2026-11-16, replacing the earlier Dodo plan and the Stripe code in
-  `apps/api/src/deno_api/v1/billing.py`; not started, Atul will supply the account details). Prices: docs/21 §5.
+  `apps/api/src/deno_api/v1/billing.py`). Built behind env vars (`v1/payments.py`, web `/checkout`, docs/10
+  "Payments"); waits for Atul's keys. Prices live in `deno_core/pricing.py` (the site reads them from the API).
 - **Video rendering happens on the user's machine** (hosted rendering deferred). **Review happens there too**
   (`studio review`, decided 2026-11-17): never upload a founder's video to our servers just to show it back. **MP4s never go to Supabase
   Storage by default**: a version stores poster + contact-sheet JPEGs (~250 KB) and film.json (docs/18 §14).
@@ -65,7 +66,7 @@ gotchas). Then the doc for the task at hand (map below). Re-check live state bef
 | Graph runs | `enqueue` joins the run line → Vercel Queues topic `graph-runs` → subscriber `deno_worker/queue.py` (entry shim `server/queues.py`); 2 runs per NIM key execute, the rest wait with their place shown |
 | MCP server | https://deno-api-swart.vercel.app/mcp (19 tools + 5 prompts; OAuth via Supabase OAuth server; consent page `web/app/(auth)/oauth/consent`) |
 | Studio plugin | `plugin/` in this public repo: `/plugin marketplace add Atul-Chahar/DENO`, `/plugin install deno-studio@deno`; local CLI `studio` (`plugin/kit/cli.mjs`) |
-| DB / Auth | Supabase project `bfinvyflanpjfzlisspq` (ap-northeast-1); transaction pooler :6543 for the API; migration head 0006; Storage bucket `studio` |
+| DB / Auth | Supabase project `bfinvyflanpjfzlisspq` (ap-northeast-1); transaction pooler :6543 for the API; migration head 0007; Storage bucket `studio` |
 | Redis | Upstash (SSE events, run leases, **run line `rq:*`**, rate limits, source + media cache) |
 | LLM | NVIDIA NIM, 40 req/min cap per key (we use 36): `nvidia/nemotron-3.5-super-vl-120b-a12b`, fallback `nvidia/nemotron-3.5-lightning-30b-a3b`; optional `NVIDIA_NIM_EXTRA_API_KEYS` pool |
 | Web search | Exa (`WEB_SEARCH_PROVIDER=exa`; `EXA_API_KEY` → documented API, unset = keyless) for X / LinkedIn posts / Product Hunt |
@@ -92,7 +93,7 @@ server/                    Vercel entry shims (app.py, queues.py)   vercel.json 
 web/                       Next.js app (own vercel.json pins nextjs); homepage app/(v2) + components/v2 + lib/v2 (content,
                            placeholders, viral data); Studio UI in components/studio/; marketing site,
                            /pricing, /docs (content in lib/docs/content.ts), /llms.txt, dashboard home /app/home (docs/21)
-migrations/                Alembic (head: 0006)   scripts/  run_validation.py, probe_sources.py, build_plugin.py
+migrations/                Alembic (head: 0007)   scripts/  run_validation.py, probe_sources.py, build_plugin.py
 ```
 
 ## Doc map

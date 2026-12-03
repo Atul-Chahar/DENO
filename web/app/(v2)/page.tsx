@@ -14,7 +14,8 @@ import { headers } from 'next/headers';
 import { BrandMark, Header, TopBar } from '@/components/v2/Chrome';
 import { OfferModal } from '@/components/v2/OfferModal';
 import { Pricing } from '@/components/v2/Pricing';
-import { BRAND, FORMATS, REELS, offerFor } from '@/lib/v2/content';
+import { BRAND, FORMATS, REELS } from '@/lib/v2/content';
+import { liveOffer } from '@/lib/v2/offer';
 
 const reel = (id: string) => {
   const r = REELS.find((x) => x.id === id);
@@ -43,7 +44,7 @@ export default async function NewHome({ searchParams }: { searchParams: Promise<
   // Country from Vercel's edge header; `?country=IN` previews the India price locally.
   const q = (await searchParams).country;
   const country = (typeof q === 'string' ? q : null) ?? (await headers()).get('x-vercel-ip-country');
-  const offer = offerFor(country ? country.toUpperCase() : null);
+  const offer = await liveOffer(country ? country.toUpperCase() : null);
   return (
     <>
       <a className="v-skip" href="#main">Skip to content</a>

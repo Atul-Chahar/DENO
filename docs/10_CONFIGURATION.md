@@ -112,7 +112,28 @@ Legend for the **Prod** column: 🔒 = a secret Vercel env var, `—` = not set 
 | `RUN_TIME_BUDGET_S` | `270` | — | Seconds a run may use per function invocation before handing off to the next delivery (Hobby functions stop at 300 s) |
 | `CRON_SECRET` | empty | 🔒 | Vercel Cron's bearer token for `/internal/cron/*`; empty = those endpoints answer 404 |
 
-### Billing (Stripe, not live yet)
+### Payments (Razorpay: built, waiting for keys)
+Lifetime is a Razorpay order at the server's price (`packages/core/src/deno_core/pricing.py`); Monthly is a Razorpay
+Subscription. Code: `apps/api/src/deno_api/v1/payments.py`, web `/checkout`. Until the key pair is set, `/checkout`
+says "Checkout opens soon" and offers the free install.
+
+| Variable | Default | Prod | Purpose |
+|---|---|---|---|
+| `RAZORPAY_KEY_ID` | empty | `rzp_live_…` | Public key id; the browser's checkout needs it |
+| `RAZORPAY_KEY_SECRET` | empty | 🔒 | Creates orders, checks payment signatures |
+| `RAZORPAY_WEBHOOK_SECRET` | empty | 🔒 | The secret typed in Dashboard → Webhooks; verifies `/api/v1/billing/razorpay/webhook` |
+| `RAZORPAY_PLAN_MONTHLY` | empty | `plan_…` | Monthly plan (Dashboard → Subscriptions → Plans, $19/month). Empty = Monthly says "opens soon" |
+
+Turning it on, in this order:
+1. Run migration 0007 (`uv run alembic upgrade head`): it only adds the `payments` table.
+2. Razorpay Dashboard → Account & Settings → International payments: turn on, so non-Indian cards can pay in USD.
+3. Dashboard → Webhooks → Add: URL `https://deno-api-swart.vercel.app/api/v1/billing/razorpay/webhook`, a secret
+   of your choice, events `order.paid`, `payment.captured`, `payment.failed`, `subscription.activated`,
+   `subscription.charged`, `subscription.cancelled`, `subscription.halted`, `subscription.completed`.
+4. Set the four variables on the `deno-api` Vercel project, redeploy, and buy once with test keys (`rzp_test_…`)
+   before switching to live keys.
+
+### Billing (Stripe, not used: replaced by Razorpay)
 | Variable | Default | Prod | Purpose |
 |---|---|---|---|
 | `STRIPE_SECRET_KEY` | empty | — | Billing endpoints answer 503 until this and the price are set |

@@ -6,7 +6,11 @@
 /** PLACEHOLDER: working name until the new name and .space domain are picked. */
 export const BRAND = 'Kinora';
 
-/** PLACEHOLDER prices (report "AI video editor competitor plan" §6, not decided). Checkout isn't built: buttons go to sign-up. */
+/**
+ * PLACEHOLDER prices. The API is the source of truth (packages/core/src/deno_core/pricing.py, served at
+ * GET /api/v1/billing/offer with the real number of licences sold); these same numbers are only the fallback when
+ * the API can't be reached. Change both together.
+ */
 export const PRICE = {
   now: 49,
   monthlyAnchor: 19,
@@ -16,34 +20,66 @@ export const PRICE = {
     { seats: 100, price: 119, label: 'Launch' },
     { seats: 0, price: 149, label: 'Standard' },
   ],
-  /** Real sold count. Comes from checkout once it exists; never invent it. */
+  /** Fallback sold count. The live count comes from paid orders through the API; never invent it. */
   sold: 0,
-  /** PLACEHOLDER: India price for the founding tier (country from Vercel's x-vercel-ip-country header). */
-  india: 19,
+  /** PLACEHOLDER: India's Lifetime price, charged in rupees (country from Vercel's x-vercel-ip-country header). */
+  indiaInr: 1599,
+  indiaWasInr: 3999,
   /** PLACEHOLDER: the free plan, so people can try it before paying. */
   free: ['Every recipe and style', 'Unlimited draft renders', 'Free licensed footage and music', `"Made with ${BRAND}" end card on finals`],
 };
 
-/** The offer a visitor sees: India gets its own founding price; everyone else the current ladder tier. */
-export function offerFor(country: string | null) {
+export interface Offer {
+  india: boolean;
+  label: string;
+  price: number;
+  was: number;
+  currency: 'USD' | 'INR';
+  symbol: string;
+  /** Seats in the current ladder step (0 = no limit), sold in it, and left. */
+  seats: number;
+  sold: number;
+  left: number | null;
+  /** Index into PRICE.ladder, and Lifetime licences sold in total. */
+  tier: number;
+  soldTotal: number;
+  monthly: number;
+  /** False until Razorpay keys are set on the API: buy buttons then explain that checkout opens soon. */
+  checkoutEnabled: boolean;
+}
+
+/** The offer from local numbers, the same rules as deno_core/pricing.py. Used when the API can't be reached. */
+export function offerFor(country: string | null, soldTotal: number = PRICE.sold): Offer {
   const before = (i: number) => PRICE.ladder.slice(0, i).reduce((n, t) => n + t.seats, 0);
-  const i = PRICE.ladder.findIndex((t, k) => !t.seats || PRICE.sold - before(k) < t.seats);
+  const i = PRICE.ladder.findIndex((t, k) => !t.seats || soldTotal - before(k) < t.seats);
   const tier = PRICE.ladder[i];
-  const sold = tier.seats ? Math.max(0, PRICE.sold - before(i)) : 0;
+  const sold = tier.seats ? Math.max(0, soldTotal - before(i)) : 0;
   const india = country === 'IN';
   return {
     india,
     label: india ? 'India price' : tier.label + ' price',
-    price: india ? PRICE.india : tier.price,
-    was: india ? tier.price : PRICE.ladder[PRICE.ladder.length - 1].price,
+    price: india ? PRICE.indiaInr : tier.price,
+    was: india ? PRICE.indiaWasInr : PRICE.ladder[PRICE.ladder.length - 1].price,
+    currency: india ? 'INR' : 'USD',
+    symbol: india ? '₹' : '$',
     seats: tier.seats,
     sold,
     left: tier.seats ? tier.seats - sold : null,
+    tier: i,
+    soldTotal,
+    monthly: PRICE.monthlyAnchor,
+    checkoutEnabled: false,
   };
 }
-export type Offer = ReturnType<typeof offerFor>;
+
+/** "$49" or "₹1,599". */
+export function money(offer: Pick<Offer, 'symbol' | 'currency'>, amount: number): string {
+  return offer.symbol + amount.toLocaleString(offer.currency === 'INR' ? 'en-IN' : 'en-US');
+}
 
 export const SIGNUP_URL = '/auth?mode=signup';
+/** Buy buttons go here; /checkout asks to sign in first if needed, then opens Razorpay. */
+export const CHECKOUT_URL = { lifetime: '/checkout?plan=lifetime', monthly: '/checkout?plan=monthly' };
 
 export type PersonaId = 'youtube' | 'marketing' | 'founders' | 'personal';
 /** 'blocked': Instagram shows a "View more on Instagram" bar instead of playing it on other sites. Kept for reference, never shown. */

@@ -64,3 +64,7 @@
   .d-steps li, .d-prompts li { grid-template-columns: minmax(0, 1fr); }
   .d-steps li > span { display: none; }
 }
+.d-welcome { display: flex; align-items: center; gap: 12px; }
+.d-welcome svg { flex: none; color: var(--accent); }
+.d-welcome p { color: var(--text-2); }
+.d-welcome b { color: var(--text); }

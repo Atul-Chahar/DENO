@@ -127,6 +127,11 @@ class Settings(BaseSettings):
     stripe_secret_key: SecretStr = SecretStr("")
     stripe_webhook_secret: SecretStr = SecretStr("")
     stripe_price_pro: str = ""  # price_… for the Pro monthly subscription
+    # --- Payments (Razorpay, decided 2026-11-16; docs/10). Checkout returns 503 until the key pair is set. ---
+    razorpay_key_id: str = ""  # rzp_live_… or rzp_test_… (public: the browser's checkout needs it)
+    razorpay_key_secret: SecretStr = SecretStr("")
+    razorpay_webhook_secret: SecretStr = SecretStr("")  # Dashboard → Webhooks → the secret you set there
+    razorpay_plan_monthly: str = ""  # plan_… for Monthly (Dashboard → Subscriptions → Plans); empty = no Monthly
     # Public URL of this API: the MCP server's OAuth resource identifier is "<api_url>/mcp" (docs/16).
     api_url: str = "http://localhost:8000"
     app_url: str = "http://localhost:3000"  # where Stripe sends people back after checkout / portal
@@ -199,6 +204,10 @@ class Settings(BaseSettings):
     @property
     def billing_enabled(self) -> bool:
         return bool(self.stripe_secret_key.get_secret_value() and self.stripe_price_pro)
+
+    @property
+    def razorpay_enabled(self) -> bool:
+        return bool(self.razorpay_key_id and self.razorpay_key_secret.get_secret_value())
 
     @property
     def auth_enabled(self) -> bool:

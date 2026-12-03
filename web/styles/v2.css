@@ -894,3 +894,28 @@ a.v-pill:hover { color: var(--text); }
   .v-faq2 { grid-template-columns: minmax(0, 1fr); }
   .v-faq2__side { position: static; }
 }
+
+/* ---- Checkout (/checkout): one card, Razorpay opens over it ---- */
+.v-co { min-height: 100vh; display: grid; justify-items: center; align-content: start; gap: var(--space-5); padding: 40px 20px 64px; }
+.v-co__logo { justify-self: center; }
+.v-co__card { position: relative; width: 100%; max-width: 460px; display: grid; gap: 14px; padding: 36px 32px 28px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+.v-co__kino { position: absolute; top: -30px; right: 26px; }
+.v-co__kicker { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.v-co__title { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 600; }
+.v-co__price { display: flex; align-items: baseline; gap: 10px; }
+.v-co__price b { font-size: 3rem; line-height: 1; letter-spacing: -.03em; font-weight: 600; }
+.v-co__price span { color: var(--text-3); }
+.v-co__price s { color: var(--text-3); }
+.v-co__seats { font-size: var(--fs-sm); color: var(--text-2); }
+.v-co__list { display: grid; gap: 10px; margin: 6px 0 8px; }
+.v-co__list li { display: flex; align-items: center; gap: 10px; color: var(--text-2); }
+.v-co__list li span { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--surface-2); color: var(--text); }
+.v-co__pay { display: grid; gap: 10px; }
+.v-co__pay .v-btn[disabled] { opacity: .7; cursor: progress; }
+.v-co__msg { font-size: var(--fs-sm); color: var(--text-2); }
+.v-co__msg--err { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); }
+.v-co__note { display: grid; gap: 12px; }
+.v-co__note p { color: var(--text-2); }
+.v-co__fine { font-size: var(--fs-xs); color: var(--text-3); line-height: 1.5; }
+.v-co__switch { font-size: var(--fs-sm); color: var(--text-2); justify-self: center; }
+.v-co .v-small a { color: var(--text-2); }

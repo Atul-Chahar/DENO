@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { bed, sfx, SFX_KINDS, SR } from './synth.mjs';
+import { appendEndCard, currentPlan, needsEndCard } from './endcard.mjs';
 import { decodeAudio, ffprobeDuration, formats, info, loadFilm, num, outDir, readJSON, run, warn, writeWav } from './util.mjs';
 
 const LEAD = 0.03; // sound lands just before the contact
@@ -92,6 +93,8 @@ export async function mix(dir, opts) {
   await run('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', f.join(';'), '-map', '[out]', '-t', duration.toFixed(3), master]);
   info(`mixed ${parts.map((p) => p.role).join(' + ')} → out/audio/master.wav (-14 LUFS, -1 dBTP)`);
 
+  // Free plan: finished videos end with a short card (lib/endcard.mjs). Checked once per mix.
+  const endCard = needsEndCard(await currentPlan());
   for (const fmt of fmts) {
     const out = outDir(dir, fmt);
     const silent = path.join(out, 'silent.mp4');
@@ -101,7 +104,8 @@ export async function mix(dir, opts) {
     }
     const masterMp4 = path.join(out, 'master.mp4');
     await run('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', master, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', duration.toFixed(3), '-movflags', '+faststart', masterMp4]);
-    await deliver(out, masterMp4, duration, fmt, film);
+    const total = endCard ? await appendEndCard(masterMp4, out, { w: fmt.w, h: fmt.h, fps: film.fps || 30 }, duration) : duration;
+    await deliver(out, masterMp4, total, fmt, film);
   }
 }
 

@@ -73,8 +73,14 @@ def test_v1_contract(case: schemathesis.Case) -> None:
     # mocked HTTP in tests/unit/studio.
     if "/studio/media/" in case.path or case.path.endswith("/brand/import"):
         return
-    # Stripe isn't configured in tests: checkout/portal answer 503 by design.
-    if case.path in ("/api/v1/billing/checkout", "/api/v1/billing/portal"):
+    # Stripe and Razorpay aren't configured in tests: checkout/portal/verify answer 503 by design
+    # (Razorpay's paid paths are covered in test_payments.py).
+    if case.path in (
+        "/api/v1/billing/checkout",
+        "/api/v1/billing/portal",
+        "/api/v1/billing/razorpay/checkout",
+        "/api/v1/billing/razorpay/verify",
+    ):
         return
     # `cursor` is an opaque server-issued token: arbitrary strings are rightly rejected (422),
     # which the positive-data check can't know. Every other check still applies.

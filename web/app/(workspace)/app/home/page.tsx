@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: `Home · ${BRAND}` };
 // Depends on the request's auth cookies; never prerender.
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   // proxy.ts already redirects signed-out users; this is the authoritative check.
   if (isAuthEnabled() && !(await getUserId())) redirect('/auth?next=/app/home');
-  return <DashHome />;
+  return <DashHome welcome={(await searchParams).welcome === 'pro'} />;
 }

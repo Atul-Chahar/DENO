@@ -1,4 +1,4 @@
-import { BRAND, type Offer } from '@/lib/v2/content';
+import { BRAND, money, type Offer } from '@/lib/v2/content';
 import { Icon } from './icons';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -38,7 +38,7 @@ export function TopBar({ offer }: { offer: Offer }) {
     <a className="v-topbar" href="#pricing">
       {offer.india ? <IndiaFlag /> : <span className="v-topbar__dot" aria-hidden="true" />}
       <span>
-        {offer.india ? 'India price' : 'Founding price'}: Lifetime for <b>${offer.price}</b> <s>${offer.was}</s>
+        {offer.label}: Lifetime for <b>{money(offer, offer.price)}</b> <s>{money(offer, offer.was)}</s>
         {offer.left !== null && <>, {offer.left} licences left ({offer.sold}/{offer.seats} claimed)</>}
       </span>
       <u>Claim <Icon name="arrowRight" size={12} /></u>
@@ -63,7 +63,7 @@ export function Header({ offer }: { offer: Offer }) {
         <div className="v-header__end">
           <a className="v-header__link" href="/auth">Log in</a>
           <ThemeToggle />
-          <a className="v-buy" href="#pricing">Buy · ${offer.price}</a>
+          <a className="v-buy" href="#pricing">Buy · {money(offer, offer.price)}</a>
         </div>
       </div>
     </header>

@@ -44,8 +44,9 @@ known Windows chmod failure, web tsc + eslint, `next build`):**
 **Waiting on Atul (nothing here is decided by me):**
 1. **The name.** "Kinora" is a placeholder: `BRAND` in `web/lib/v2/content.ts`, the OG image, plugin/README.
    Technical names (`deno` MCP server, `deno-studio` plugin, `deno-api` URLs) are unchanged on purpose.
-2. **Prices** (placeholders in `PRICE`): $49 founding ladder → $79 → $119 → $149, $19/month, India $19, free plan
-   contents. Checkout is not built (Razorpay account needed); every buy button goes to sign-up.
+2. **Prices** (placeholders in `deno_core/pricing.py`, mirrored in `PRICE`): $49 founding ladder → $79 → $119 →
+   $149, $19/month, India ₹1,599 (was ₹3,999), free plan contents. **Razorpay keys**: checkout is built; follow
+   docs/10 "Payments" (migration 0007, international payments on, webhook, 4 env vars, a test purchase).
 3. ~~Next.js security upgrade~~ done: `next` 16.4.1 → 16.4.6 (patch release; `npm audit` was 7 moderate Next.js
    advisories + 1 high in `source-map-js`, now 0). `next build`, tsc and eslint pass.
 4. **Push and PR**: commits are local on `feat/new-homepage`. Open a PR against `main` when happy.
@@ -69,6 +70,21 @@ known Windows chmod failure, web tsc + eslint, `next build`):**
   from the visitor's system), two-column FAQ with 11 questions (`components/v2/Faq.tsx`, data in `FAQ`), hand-drawn
   doodles and Kino the mascot (`components/v2/Doodle.tsx`, colour `--doodle`, DESIGN.md rules 11–12). Hero, header
   and final CTA link to `#install`. Docs quickstart and `/llms-full.txt` show the one-line install.
+
+**Later still (local, not pushed): checkout and the free plan's end card**
+- **Razorpay checkout, built and waiting for keys** (docs/10 "Payments" has the 4 steps to turn it on).
+  `deno_core/pricing.py` is now the one place for prices; `GET /api/v1/billing/offer` serves the live offer with the
+  real count of paid Lifetime licences, and the homepage reads it (60 s cache, falls back to `web/lib/v2/content.ts`).
+  `POST /billing/razorpay/checkout` makes an order at the server's price (India: ₹1,599, charged in rupees;
+  PLACEHOLDER), `/razorpay/verify` checks Checkout's signature and turns Pro on, `/razorpay/webhook` is the backstop
+  (signature-checked, idempotent by event id). Monthly uses a Razorpay Subscription plan. New table `payments`
+  (**migration 0007, additive, NOT applied**: run `uv run alembic upgrade head` before setting the keys). Web
+  `/checkout` page opens Razorpay's own window; CSP allows razorpay.com. Unit tests pass; the Postgres tests
+  (`tests/integration/api/test_payments.py`) run in CI only. Not tried against Razorpay itself (no keys).
+- **Free plan end card is real now**: `studio mix` asks the API for the plan (cached for offline use) and on Free
+  adds a 1.6 s "Made with Kinora" card to finished videos (`plugin/kit/lib/endcard.mjs`). Tried on a real render:
+  6.0 s film → 7.6 s with the card. `BRAND` there is a placeholder too.
+- Next.js: dashboard step 1 is the one-line install; `?welcome=pro` after payment shows a thank-you.
 
 **Not done / known gaps:** the studio library, review, account and rulebook pages only got the bridge re-theme,
 not a rebuild; Instagram/TikTok creator profiles for `studio study --creator` need `--browser chrome` and were not

@@ -480,7 +480,27 @@ export interface Me {
   notification_prefs: Record<string, boolean>;
 }
 
+export interface CheckoutStart {
+  key_id: string;
+  plan: 'lifetime' | 'monthly';
+  order_id: string | null;
+  subscription_id: string | null;
+  amount: number;
+  currency: string;
+  email: string | null;
+}
+
+export interface PaymentProof {
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+  razorpay_order_id?: string;
+  razorpay_subscription_id?: string;
+}
+
 export const api = {
+  startCheckout: (plan: 'lifetime' | 'monthly', country: string | null) =>
+    send<CheckoutStart>('POST', '/billing/razorpay/checkout', { plan, country }),
+  verifyPayment: (proof: PaymentProof) => send<{ plan: string }>('POST', '/billing/razorpay/verify', proof),
   me: () => request<Me>('/me'),
   updateMe: (body: Partial<Omit<Me, 'id' | 'email' | 'plan' | 'role'>>) => send<Me>('PATCH', '/me', body),
   billing: () => request<Billing>('/billing'),

@@ -1,4 +1,4 @@
-import { BRAND, type Offer } from '@/lib/v2/content';
+import { BRAND, money, type Offer } from '@/lib/v2/content';
 import { BrandMark } from './Chrome';
 import { Doodle } from './Doodle';
 import { Icon } from './icons';
@@ -70,7 +70,7 @@ export function CompareTable({ offer }: { offer: Offer }) {
           <div className="v-cmp__us" role="columnheader">
             <span className="v-cmp__badge">Best value</span>
             <span className="v-cmp__brand"><BrandMark size={24} id="cmph" />{BRAND}</span>
-            <span className="v-cmp__price"><s>${offer.was}</s><b>${offer.price}</b><em>once</em><Doodle name="ring" stretch className="v-cmp__ring" /></span>
+            <span className="v-cmp__price"><s>{money(offer, offer.was)}</s><b>{money(offer, offer.price)}</b><em>once</em><Doodle name="ring" stretch className="v-cmp__ring" /></span>
           </div>
           {OTHERS.map((o) => (
             <div key={o.name} className="v-cmp__other" role="columnheader">
@@ -91,7 +91,7 @@ export function CompareTable({ offer }: { offer: Offer }) {
         ))}
         <div className="v-cmp__row v-cmp__row--foot" role="row">
           <div className="v-cmp__label" role="cell" />
-          <div className="v-cmp__us" role="cell"><a className="v-btn v-btn--primary v-btn--block" href="#pricing">Get it for ${offer.price}</a></div>
+          <div className="v-cmp__us" role="cell"><a className="v-btn v-btn--primary v-btn--block" href="#pricing">Get it for {money(offer, offer.price)}</a></div>
           <div className="v-cmp__note" role="cell">
             Lifetime is one payment. No AI credits: it runs inside the Claude Code you already have. Competitor prices are public list prices
             (CapCut Feb 2026, Descript Oct 2026, Opus Clip 2026) and may have changed; check their sites.

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { api, type Billing, type StudioItemCard } from '@/lib/api';
-import { MCP_URL, SETUP_PROMPT } from '@/lib/site';
+import { INSTALL_LINE, MCP_URL } from '@/lib/site';
 import { createClient } from '@/lib/supabase/client';
-import { BRAND, PERSONAS, PRICE, type PersonaId } from '@/lib/v2/content';
+import { BRAND, CHECKOUT_URL, PERSONAS, type PersonaId } from '@/lib/v2/content';
 import { PERSONA_CHOICES, PERSONA_PROMPTS } from '@/lib/v2/dashboard';
 import { BrandMark } from './Chrome';
 import { Icon } from './icons';
@@ -36,7 +36,7 @@ function Copy({ text, label = 'Copy', done = 'Copied', primary = false }: { text
 }
 
 /** The dashboard's first screen in the new design: who you are, how to connect your AI, what to say next. */
-export function DashHome() {
+export function DashHome({ welcome = false }: { welcome?: boolean }) {
   const [persona, setPersona] = useState<PersonaId | null | undefined>(undefined);
   const [items, setItems] = useState<StudioItemCard[] | null>(null);
   const [billing, setBilling] = useState<Billing | null>(null);
@@ -92,12 +92,18 @@ export function DashHome() {
           <div className="d-plan">
             <b>Free plan</b>
             <span>Every recipe, unlimited drafts. Lifetime removes the end card on finals.</span>
-            <a className="v-btn v-btn--primary v-btn--sm" href="/#pricing">Get Lifetime · ${PRICE.ladder[0].price}</a>
+            <a className="v-btn v-btn--primary v-btn--sm" href={CHECKOUT_URL.lifetime}>Get Lifetime</a>
           </div>
         )}
       </aside>
 
       <main className="d-main">
+        {welcome && (
+          <div className="d-card d-welcome" role="status">
+            <Icon name="badgeCheck" size={20} />
+            <p><b>Thank you. You&apos;re on Pro.</b> Finished videos no longer get the end card.</p>
+          </div>
+        )}
         {asking ? (
           <section className="d-card d-onboard" aria-labelledby="onboard-title">
             <span className="v-eyebrow">One question</span>
@@ -134,7 +140,7 @@ export function DashHome() {
             <a className="d-link" href="/docs/quickstart">Setup guide <Icon name="arrowRight" size={12} /></a>
           </div>
           <ol className="d-steps">
-            <li><span>1</span><div><b>Copy the setup prompt</b><p>Paste it into Claude Code. It installs the plugin and the studio command, then asks you to sign in.</p></div><Copy text={SETUP_PROMPT} label="Copy prompt" done="Copied" primary /></li>
+            <li><span>1</span><div><b>Paste one line into Claude Code</b><p>It installs the plugin and the studio command, then asks you to sign in.</p><code>{INSTALL_LINE}</code></div><Copy text={INSTALL_LINE} label="Copy" done="Copied" primary /></li>
             <li><span>2</span><div><b>Or add the address yourself</b><p>Any app that supports MCP: Claude Desktop, ChatGPT, Cursor.</p><code>{MCP_URL}</code></div><Copy text={MCP_URL} /></li>
           </ol>
         </section>

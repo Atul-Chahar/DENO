@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { BRAND, SIGNUP_URL, type Offer } from '@/lib/v2/content';
+import { BRAND, CHECKOUT_URL, money, type Offer } from '@/lib/v2/content';
 import { IndiaFlag } from './Chrome';
 import { Icon, type IconName } from './icons';
 
@@ -40,19 +40,19 @@ export function OfferModal({ offer }: { offer: Offer }) {
       <div className="v-offer__body">
         <span className="v-offer__badge">{offer.india && <IndiaFlag size={16} />}{offer.label}</span>
         <h2 id="offer-title">{BRAND} Lifetime</h2>
-        <p className="v-offer__price"><b>${offer.price}</b><s>${offer.was}</s></p>
+        <p className="v-offer__price"><b>{money(offer, offer.price)}</b><s>{money(offer, offer.was)}</s></p>
         <p className="v-offer__once">one payment, yours forever</p>
         {offer.india && (
-          <p className="v-offer__note"><IndiaFlag size={16} />You&apos;re in India, so you get Lifetime for ${offer.price} instead of ${offer.was}.</p>
+          <p className="v-offer__note"><IndiaFlag size={16} />You&apos;re in India, so you get Lifetime for {money(offer, offer.price)} instead of {money(offer, offer.was)}.</p>
         )}
         {offer.left !== null && (
           <div className="v-offer__slots">
-            <p><b>{offer.left} licences left</b> at ${offer.price}</p>
+            <p><b>{offer.left} licences left</b> at {money(offer, offer.price)}</p>
             <div className="v-offer__row"><span>{offer.sold} of {offer.seats} taken</span><span>Then the price goes up</span></div>
             <span className="v-offer__bar" role="img" aria-label={`${offer.sold} of ${offer.seats} taken`}><i style={{ width: `${pct}%` }} /></span>
           </div>
         )}
-        <a className="v-btn v-btn--primary v-btn--lg v-btn--block" href={SIGNUP_URL} onClick={close}>Claim Lifetime for ${offer.price}</a>
+        <a className="v-btn v-btn--primary v-btn--lg v-btn--block" href={CHECKOUT_URL.lifetime} onClick={close}>Claim Lifetime for {money(offer, offer.price)}</a>
         <button type="button" className="v-offer__later" onClick={close}>Maybe later</button>
       </div>
     </dialog>
