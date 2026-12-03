@@ -49,6 +49,9 @@ known Windows chmod failure, web tsc + eslint, `next build`):**
 3. **Next.js security upgrade**: `next build` warns that Next 16.4.1 has a known vulnerability. Not upgraded.
 4. **Push and PR**: commits are local on `feat/new-homepage`. Open a PR against `main` when happy.
 5. Re-run `studio viral` and refresh reel stats (`STATS_DATE`, `VIRAL_DATE`) just before launch.
+6. **Read the rewritten Terms and Privacy** (`web/app/(workspace)/legal/`): plain-language drafts for the video
+   product (rights to media, studying others for style only, lifetime licence wording). Not legal advice; have them
+   checked before taking payments.
 
 **Not done / known gaps:** the studio library, review, account and rulebook pages only got the bridge re-theme,
 not a rebuild; Instagram/TikTok creator profiles for `studio study --creator` need `--browser chrome` and were not

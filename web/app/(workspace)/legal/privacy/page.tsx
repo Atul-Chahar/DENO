@@ -11,7 +11,7 @@ export default function Privacy() {
       </div>
       <div className="card prose">
         <h3>Your account</h3>
-        <p>We store your email (through Supabase Auth), your ideas, validation reports, voice samples, Story Bank entries and drafts. They are visible only to you. We never sell them or use them to train models.</p>
+        <p>We store your email (through Supabase Auth), what you make (a poster and a contact sheet for each saved video version, your notes, drafts and any projects or validation reports you create) and your answer to &ldquo;What do you make?&rdquo;. They are visible only to you. Your video files stay on your computer. We never sell your data or use it to train models.</p>
         <h3>Signing in with Google</h3>
         <p>If you sign in with Google, we receive only your name, email address and profile picture (the <code>openid</code>, <code>email</code> and <code>profile</code> scopes). We use them to create and identify your Deno account and nothing else. We don&apos;t read your Gmail, Drive, contacts or any other Google data, and we never share or sell what Google gives us. Deno&apos;s use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements. To disconnect, delete your Deno account or remove Deno at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
         <h3>Apps you connect</h3>

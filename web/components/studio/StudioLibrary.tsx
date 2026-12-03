@@ -52,10 +52,10 @@ export function StudioLibrary() {
       <div style={{ display: 'flex', flexWrap: 'wrap' }}>
         <aside style={{ flex: '1 1 260px', maxWidth: '100%', borderRight: '1.5px solid var(--ink)', background: 'var(--paper-2)', minWidth: 0 }}>
           <div style={{ padding: '22px clamp(14px,2vw,22px) 12px' }}>
-            <div className="dv-mono" style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.12em', color: 'var(--muted)' }}>IDEAS</div>
+            <div className="dv-mono" style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.12em', color: 'var(--muted)' }}>PROJECTS</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1.5px solid var(--ink)' }}>
-            {[{ id: null as string | null, title: 'All ideas' }, ...projects.map((p) => ({ id: p.id as string | null, title: p.title }))].map((p) => {
+            {[{ id: null as string | null, title: 'All projects' }, ...projects.map((p) => ({ id: p.id as string | null, title: p.title }))].map((p) => {
               const on = projectId === p.id;
               return (
                 <button
@@ -76,7 +76,7 @@ export function StudioLibrary() {
             <span className="dv-kicker lime">STUDIO</span>
             <h1 className="dv-h1">Videos and images your AI made.</h1>
             <p className="dv-lede">
-              Your own AI directs and renders on your machine with Deno&apos;s playbooks, styles, licensed media and your validated pains. Every
+              Your own AI directs and renders on your machine with the Studio&apos;s playbooks, recipes, styles and licensed media. Every
               version lands here for frame-by-frame review.
             </p>
           </div>
@@ -140,7 +140,7 @@ function GetStarted() {
         <div className="dv-label" style={{ marginBottom: 0 }}>1. INSTALL THE PLUGIN (ONCE)</div>
         <div className="st-code">{`/plugin marketplace add ${MARKETPLACE}\n/plugin install deno-studio@deno`}</div>
         <div className="dv-label" style={{ marginBottom: 0 }}>2. ASK FOR WHAT YOU WANT</div>
-        <div className="st-code">{'make a 20 s vertical reel about the\npain my last validation found'}</div>
+        <div className="st-code">{'make a 45 s Short about how the first\ncredit card was invented'}</div>
         <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-3)', lineHeight: 1.55 }}>
           The plugin connects to Deno, brings the <span className="dv-mono">studio</span> command (renders, captions, voiceover, beats, mix on your
           machine) and the director, scene-builder and reviewer agents. Needs Node 22+ and ffmpeg; <span className="dv-mono">studio doctor</span> checks.
