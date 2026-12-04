@@ -31,6 +31,24 @@
       "body": "Page 1: the pain as a question, in the ICP's words. Pages 2–7: one idea each, from the strongest evidenced pains\nor the founder's Story Bank (≤ 25 words a page). Page 8: what to do next + handle. Render with `studio still --pdf`."
     },
     {
+      "slug": "cartoon-story-60",
+      "title": "60 s cartoon true story",
+      "summary": "An absurd true story told by one narrator, 2D cartoon characters in a 3D toon world. Faceless channels.",
+      "tags": [
+        "story",
+        "cartoon",
+        "faceless",
+        "shorts",
+        "history",
+        "science"
+      ],
+      "ratio": "9:16",
+      "seconds": 60,
+      "style": "toon-3d",
+      "runnable": true,
+      "body": "One surprising TRUE story with a visible physical cause and effect, 55–70 s at ~3.7 words per second, one steady\nnarrator, one-word captions. Beats: the absurd fact as the hook (no setup), the setting (year, place, pride), three\nor four escalation beats, the snap, a deadpan \"Luckily … / Unluckily …\", \"You see,\" and the one mechanism through an\neveryday analogy, the consequence, a callback twist on the last word. Every sentence is illustrated literally; never\ndescribe what the viewer already sees. Runnable: `studio init <folder> --recipe cartoon-story-60` starts from a\nfinished 67 s example (a bridge marched down in 1831); keep the look files, rewrite the story, world and cast\n(TOON3D.md in the project). Port of github.com/mromidev/claude-animated-shorts (MIT)."
+    },
+    {
       "slug": "changelog-30",
       "title": "30 s changelog",
       "summary": "Three to five shipped changes, each a 5 s before/after on real UI, with a version stamp.",
@@ -303,6 +321,21 @@
       ],
       "best_for": "manifestos, announcements, hooks, music-led reels",
       "avoid_for": "detailed product walkthroughs"
+    },
+    {
+      "slug": "toon-3d",
+      "title": "Toon 3D",
+      "summary": "Flat 2D cartoon characters in a painted 3D toon world with ink lines, lens blur and gliding cameras.",
+      "tags": [
+        "story",
+        "cartoon",
+        "3d",
+        "faceless",
+        "history",
+        "science"
+      ],
+      "best_for": "true-story shorts, history and science explainers, faceless channels, how-it-works stories",
+      "avoid_for": "product UI demos, data-heavy films, brand films that need the founder's real screens"
     },
     {
       "slug": "vertical-captions",

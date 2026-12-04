@@ -232,6 +232,14 @@ test('recipes: every runnable recipe is a well-formed film, and its sample copy 
     const r = JSON.parse(fs.readFileSync(new URL(`../template/recipes/${slug}.json`, import.meta.url), 'utf8'));
     assert.equal(r.recipe, slug);
     assert.match(r.ratio, /^\d+:\d+$/);
+    if (r.engine) {
+      // an engine recipe is code (template/engines/<engine>), timed by its chapters
+      assert.ok(fs.existsSync(new URL(`../template/engines/${r.engine}/index.html`, import.meta.url)), `${slug}: engine ${r.engine} exists`);
+      assert.ok(r.duration > 0 && r.chapters.length >= 3, slug);
+      r.chapters.forEach((c, i) => assert.equal(c.start, i === 0 ? 0 : r.chapters[i - 1].end, `${slug}/${c.id}: starts where the last chapter ends`));
+      assert.equal(r.chapters.at(-1).end, r.duration, `${slug}: chapters cover the film`);
+      continue;
+    }
     assert.ok(r.scenes.length >= 3, slug);
     r.scenes.forEach((s, i) => {
       assert.ok(blocks.includes(s.block), `${slug}/${s.id}: block ${s.block}`);
