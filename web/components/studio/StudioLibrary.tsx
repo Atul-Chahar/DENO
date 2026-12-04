@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type BrandKit, type Project, type StudioItemCard } from '@/lib/api';
+import { MCP_URL } from '@/lib/site';
 import { fmtTime, STATUS_LABEL, StudioShell } from './StudioShell';
 
 const MARKETPLACE = process.env.NEXT_PUBLIC_STUDIO_MARKETPLACE ?? 'Atul-Chahar/DENO';
@@ -150,7 +151,7 @@ function GetStarted() {
         <span className="dv-kicker">CLAUDE.AI · CHATGPT</span>
         <div className="dv-label" style={{ marginBottom: 0 }}>ADD DENO AS A CONNECTOR</div>
         <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-3)', lineHeight: 1.55 }}>
-          Settings → Connectors → Add custom connector → <span className="dv-mono">{(process.env.NEXT_PUBLIC_API_URL ?? 'https://deno-api-swart.vercel.app') + '/mcp'}</span>.
+          Settings → Connectors → Add custom connector → <span className="dv-mono">{MCP_URL}</span>.
           Plan posts, storyboards and carousels, check copy against the gates, and find licensed media. Rendering needs Claude Code.
         </p>
       </div>

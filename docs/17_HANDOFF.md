@@ -14,6 +14,16 @@ and stills: the founder's Claude Code writes the film as HTML/JS, the local `stu
 14 (money), 19 (many users at once).
 
 ## 1b. Latest
+### 2026-12-05: old Vercel account paused; moving to a new Vercel account + a Vultr server (docs/27)
+The old Hobby account (10 projects) was paused on 2026-12-04 20:36 UTC: `FAIR_USE_LIMITS_EXCEEDED`,
+`fluidCpuDuration`. Every project on it answers 402 `DEPLOYMENT_DISABLED`, including the MCP. Atul's decision:
+the website (this branch's new UI) goes to a **new Vercel account**, the API + MCP + worker go to **one Vultr
+server**. Built (not deployed): `deploy/vultr/` (setup script, systemd units, Caddy, env template),
+`NEXT_PUBLIC_API_URL` in `web/lib/site.ts`. Checks: tsc, eslint, `next build`, ruff, 429 unit tests; API run
+locally with uvicorn (healthz 200, `/mcp` 401 with OAuth metadata), worker + scheduler import with both crons.
+**Waiting on Atul:** the Vultr server (IP / SSH) and the new Vercel account, then docs/27 §4 A→E. The plugin
+and kit still point at the old API on purpose until the server passes the test list (docs/27 §4 D).
+
 ### 2026-12-03: pivot to an all-round AI video tool (branch `feat/new-homepage`, local commits, NOT pushed)
 Atul's decision: drop idea validation and content planning from the product's front door; become a video tool
 for YouTubers, marketers, founders and personal brands. Research behind it: `reports/AI video editor competitor
@@ -159,6 +169,11 @@ then the Free plan limit and pricing-page honesty.
 pass `studio check` once filled. New blocks `compare` (before/after wipe), `terminal` (typing commands) and `chart`
 (line chart, axis from zero); scenes can be `"theme": "dark"`. Six of 14 recipes are runnable now. Next: npm +
 `AGENTS.md` + `studio connect` (A1–A3), then the Free plan limit and pricing-page honesty.
+
+### 2026-11-18: Vultr credits plan (docs/24, plan only)
+College gives $350 of Vultr credit. docs/24 plans: a search VPS (SearXNG, **spike first**: datacenter IPs get
+blocked, X coverage is weak), Vultr Serverless Inference as a second LLM, and DB backups to Object Storage. Note:
+Exa is keyless in prod today, so removing it saves no money. Needs Atul's decisions (docs/24 §9) before any code.
 
 ## 3. Waiting on the user (ask before assuming)
 1. **Before a demo with many people on one Wi-Fi** (docs/19 §2), all dashboard-only, not verified by us:

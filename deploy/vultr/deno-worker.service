@@ -1,0 +1,18 @@
+[Unit]
+Description=Deno graph-run worker (taskiq)
+After=network-online.target redis-server.service
+Wants=network-online.target
+
+[Service]
+User=deno
+WorkingDirectory=/opt/deno
+EnvironmentFile=/opt/deno/.env
+# Runs at once = WORKER_MAX_RUNS (2 per NIM key); the rest wait in the Redis queue.
+ExecStart=/bin/sh -c 'exec /opt/deno/.venv/bin/taskiq worker deno_worker.tasks:broker --workers 1 --max-async-tasks "$${WORKER_MAX_RUNS:-2}"'
+Restart=always
+RestartSec=5
+# Let a run reach its next checkpoint before a restart; a cut run is re-claimed after 15 min.
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

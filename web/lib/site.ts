@@ -2,7 +2,9 @@
 
 import { BRAND } from '@/lib/v2/content';
 
-export const MCP_URL = 'https://deno-api-swart.vercel.app/mcp';
+/** The backend (API + MCP). Set NEXT_PUBLIC_API_URL on Vercel to the server's address (docs/27). */
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'https://deno-api-swart.vercel.app').replace(/\/$/, '');
+export const MCP_URL = `${API_URL}/mcp`;
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://deno-web-eight.vercel.app').replace(/\/$/, '');
 export const PLUGIN_REPO = 'Atul-Chahar/DENO';
 

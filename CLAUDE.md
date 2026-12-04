@@ -11,8 +11,9 @@ gotchas). Then the doc for the task at hand (map below). Re-check live state bef
 `git log origin/main`, `npx --yes vercel@65.14.0 env ls production`): docs can lag by a few hours.
 
 ## Hard rules (decided by the user, don't re-litigate)
-- **Infra: Vercel + Supabase + Upstash only.** No GCP, no Docker, no self-hosted services (docs/15).
-  Vercel is on the **Hobby (free) plan** until launch: every function ≤ 300 s, crons once a day.
+- **Infra (changed 2026-12-05, docs/27): website on a new Vercel account, backend on one Vultr server, Supabase
+  unchanged.** The server runs the API + MCP, the taskiq worker, the scheduler, local Redis and Caddy as systemd
+  services (`deploy/vultr/`), no Docker. The old Vercel account was paused for Fluid Active CPU (2026-12-04).
 - **A validation run must finish in under 5 minutes** (measured 207–257 s; budget logic in
   `deno_graphs/validation/nodes.py` + `deno_worker/queue.py` hand-off). Re-measure after changes that touch runs.
 - **Auth = hosted Supabase Auth.** Never propose local Supabase containers.
@@ -98,7 +99,9 @@ migrations/                Alembic (head: 0007)   scripts/  run_validation.py, p
 
 ## Doc map
 - `docs/17_HANDOFF.md` — **current state + next steps (read first)**
+- `docs/27_VERCEL_VULTR_MIGRATION.md` — the move: website on a new Vercel account, backend on a Vultr server (steps + test list)
 - `DESIGN.md` — the new site and dashboard design (2026-12-03): tokens, rules, components
+- `docs/24_VULTR_PLAN.md` — plan (not built) to use the $350 Vultr credits: search VPS spike, 2nd LLM, backups; asks for an exception to the "no self-hosted" rule
 - `docs/23_VIDEO_GALLERY.md` — the public gallery at `/videos` (formats with prompts, videos by link only, how to publish one)
 - `docs/22_LAUNCH_PLAN.md` — the 10-day launch plan: Studio speed, review page, other AI tools; §8 = what is built
 - `docs/21_WEBSITE_REDESIGN.md` — the public site: landing, pricing ladder, docs + llms.txt, setup prompt, dashboard

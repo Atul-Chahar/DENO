@@ -1,0 +1,10 @@
+# setup.sh writes this to /etc/caddy/Caddyfile with the API's hostname filled in.
+# No compression on purpose: live run progress (text/event-stream) must never be buffered.
+{$DENO_API_HOST} {
+	# metrics stay private
+	@metrics path /metrics
+	respond @metrics 404
+	reverse_proxy 127.0.0.1:8000 {
+		flush_interval -1
+	}
+}

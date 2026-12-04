@@ -1,0 +1,15 @@
+[Unit]
+Description=Deno scheduler (daily purge, stale-run requeue)
+After=network-online.target redis-server.service
+Wants=network-online.target
+
+[Service]
+User=deno
+WorkingDirectory=/opt/deno
+EnvironmentFile=/opt/deno/.env
+ExecStart=/opt/deno/.venv/bin/taskiq scheduler deno_worker.tasks:scheduler
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

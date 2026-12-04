@@ -1,0 +1,16 @@
+[Unit]
+Description=Deno API + MCP (FastAPI)
+After=network-online.target redis-server.service
+Wants=network-online.target
+
+[Service]
+User=deno
+WorkingDirectory=/opt/deno
+EnvironmentFile=/opt/deno/.env
+# Caddy in front terminates HTTPS; trust its X-Forwarded-* headers only.
+ExecStart=/opt/deno/.venv/bin/uvicorn deno_api.main:app --host 127.0.0.1 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-graceful-shutdown 20
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
