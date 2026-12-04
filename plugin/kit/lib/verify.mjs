@@ -21,7 +21,7 @@ function scanSources(dir) {
   const out = [];
   const walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-      if (['out', 'assets', 'review', 'node_modules', '.git'].includes(e.name)) continue;
+      if (['out', 'assets', 'review', 'node_modules', 'vendor', '.git'].includes(e.name)) continue;
       const p = path.join(d, e.name);
       if (e.isDirectory()) walk(p);
       else if (/\.(html|js|mjs|css)$/.test(e.name) && !p.includes(`${path.sep}lib${path.sep}motion.js`)) {
