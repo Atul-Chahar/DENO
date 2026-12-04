@@ -29,3 +29,7 @@ reads the notes and fixes them one by one.
 `studio help` lists them all. Heavy dependencies (Playwright, speech models) install into `~/.deno-studio/`.
 Voice uses Kokoro locally by default; `--engine elevenlabs|sarvam` uses your own key (`studio config set
 elevenlabs_key …`, typed in your terminal, never in chat).
+
+## License
+
+You may install and use this plugin to make content for your own projects; the content you make is yours. You may not copy, republish or redistribute the plugin. See [LICENSE](../LICENSE).

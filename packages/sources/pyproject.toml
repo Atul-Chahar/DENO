@@ -3,7 +3,7 @@ name = "deno-sources"
 version = "0.1.0"
 description = "Keyless, polite, compliance-aware clients for public social signals (Reddit via Arctic Shift, HN, X, LinkedIn, Product Hunt, Google Trends)"
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-Proprietary"
 requires-python = ">=3.12"
 dependencies = [
   "httpx[http2]>=0.28,<0.29",

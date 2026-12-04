@@ -90,3 +90,7 @@ cd web && npm run lint && npm run typecheck && npm run build
 uv run alembic upgrade head     # first, if the change has a migration
 git push origin main            # Vercel redeploys both projects: deno-web (web/) and deno-api (repo root)
 ```
+
+## License
+
+Source-available, not open source. You may read the code and use the Deno Studio plugin for your own projects; you may not copy, republish or redistribute it. See [LICENSE](LICENSE).
