@@ -1,0 +1,63 @@
+Deno Source-Available License
+
+Copyright (c) 2026 Atul Chahar. All rights reserved.
+
+This repository (the "Software") is published so people can read it and use the
+Deno Studio plugin. It is not open source. Except for the rights granted below,
+no one may use, copy, modify, publish, distribute, sublicense, or sell the
+Software or any part of it without written permission from the copyright holder.
+
+1. What you may do
+
+   a. View the source code on GitHub, and fork it on GitHub only as GitHub's
+      Terms of Service allow for public repositories.
+
+   b. Install and run the Deno Studio Claude Code plugin (the `plugin/`
+      folder, including the `studio` command) on your own computers, through
+      the official channel (`/plugin marketplace add Atul-Chahar/DENO`), to
+      make content for your own projects or business.
+
+   c. Own the content you make with it. Videos, images, posts and other
+      output you create with the plugin are yours. This license claims no
+      rights in your output.
+
+2. What you may not do
+
+   a. Copy, republish, redistribute, mirror, or re-upload the Software or any
+      part of it, changed or unchanged, in any place or form, including other
+      repositories, package registries, plugin marketplaces, or websites.
+
+   b. Sell, sublicense, rent, or otherwise make the Software available to
+      others, or use it to offer a hosted or competing product or service.
+
+   c. Publish modified versions or works based on the Software.
+
+   d. Remove or change this license or any copyright notice.
+
+3. Third-party parts
+
+   Files that come from other projects (for example, fonts, libraries, or
+   media) stay under their own licenses. Nothing in this license changes them.
+
+4. Contributions
+
+   By submitting a contribution (for example, a pull request), you agree that
+   the copyright holder may use, change, and license your contribution as part
+   of the Software, under this license or any other.
+
+5. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+   OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+6. Ending
+
+   If you break this license, your rights under it end automatically.
+
+For permission to do anything this license does not allow, contact the
+copyright holder through https://github.com/Atul-Chahar.
