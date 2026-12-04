@@ -53,6 +53,9 @@ through `check_copy` (kind `on_screen`). Show the founder the treatment in plain
   A scene keeps the label "sample copy" and blocks a full render until you do.
 - Write code only for the one shot that makes this film theirs (block `custom`, see `lib/blocks.js`). Skip
   section 4: the recipe already is the shape. No runnable recipe for the format: carry on with section 4.
+- `cartoon-story-60` is different: a cartoon true-story short (2D characters in a 3D toon world, style `toon-3d`)
+  whose story is code (`engine/story.js`), not blocks. It starts as a finished example; read `TOON3D.md` in the
+  project, keep the look files, and rewrite the story, world and cast to the approved script and its word times.
 
 ## 4. Place before you fill
 - Turn the approved treatment into placeholders before building anything: one `studio place` per chapter

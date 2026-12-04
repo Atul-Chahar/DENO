@@ -30,6 +30,10 @@ Read these before touching index.html. Full playbooks: `get_playbook(<topic>)` t
 - A shot no block can do: write `{ mount(box, props), paint(state, lt, dur, props) }` in index.html and pass it to
   `mountScenes(stage(), data.scenes, { <scene id>: yourShot })` with `"block": "custom"` on that scene.
 
+## Toon3D films (film.json `engine: "toon3d"`)
+- A 3D cartoon story film (three.js): the story is code in `engine/story.js`, not blocks. Read `TOON3D.md` first.
+  Keep the look files as they are; change the story, the world and the cast. Captions come from `captions.json`.
+
 ## Build: place, fill, look
 - Place the whole film first: `studio place <id> --start a --end b --label "what the viewer sees"` per shot and
   chapter. Placeholders draw as striped blocks in previews and drafts; a full render refuses while any are pending.
