@@ -1,0 +1,46 @@
+{
+  "recipe": "cartoon-story-60",
+  "engine": "toon3d",
+  "ratio": "9:16",
+  "style": "toon-3d",
+  "duration": 67.5,
+  "chapters": [
+    {
+      "id": "hook",
+      "start": 0,
+      "end": 4.33,
+      "label": "Hook: the absurd true fact in one line"
+    },
+    {
+      "id": "setting",
+      "start": 4.33,
+      "end": 14.8,
+      "label": "Setting: year, place, pride"
+    },
+    {
+      "id": "escalation",
+      "start": 14.8,
+      "end": 32.9,
+      "label": "Escalation: three or four beats, each bigger"
+    },
+    {
+      "id": "snap",
+      "start": 32.9,
+      "end": 43.43,
+      "label": "Snap, then Luckily / Unluckily"
+    },
+    {
+      "id": "explain",
+      "start": 43.43,
+      "end": 57.83,
+      "label": "You see: the mechanism through an everyday analogy"
+    },
+    {
+      "id": "twist",
+      "start": 57.83,
+      "end": 67.5,
+      "label": "Consequence and callback twist"
+    }
+  ],
+  "cues": []
+}

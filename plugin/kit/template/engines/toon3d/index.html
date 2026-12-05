@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deno Studio film (toon3d)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="brand.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/examples/jsm/": "./vendor/three/addons/",
+  "three/addons/": "./vendor/three/addons/",
+  "postprocessing": "./vendor/postprocessing/index.js"
+} }
+</script>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; }
+  #captions { z-index: 5; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="captions"></div></div>
+<script type="module">
+  // A Toon3D film: 2D cartoon cards in a 3D toon world (three.js). The story lives in engine/story.js (shots,
+  // cameras, timing), the world in engine/build.js + world.js, the cast in engine/toon.js + cast.js.
+  // Captions come from captions.json (`studio captions voice.wav --text SCRIPT.md --preset beast-mode --words 1`).
+  import data from './film.json' with { type: 'json' };
+  import { stage, film, FORMAT } from './lib/stage.js';
+  import { loadCaptions, drawCaption } from './lib/captions.js';
+  import { mountToon3D } from './engine/main.js';
+
+  const box = stage();
+  const cap = document.getElementById('captions');
+  const toon = mountToon3D(box, { w: FORMAT.w, h: FORMAT.h });
+  box.appendChild(cap);
+  const capsReady = loadCaptions();
+  const preset = data.captionStyle?.preset || 'beast-mode';
+  film({
+    duration: toon.duration,
+    seek: async (t) => { await capsReady; await toon.seek(t); drawCaption(cap, t, { preset }); },
+    chapters: data.chapters || [], cues: data.cues || [], fps: data.fps || 30,
+  });
+</script>
+</body>
+</html>
