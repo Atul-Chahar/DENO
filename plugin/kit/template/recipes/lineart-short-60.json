@@ -1,0 +1,15 @@
+{
+  "recipe": "lineart-short-60",
+  "engine": "lineart",
+  "ratio": "9:16",
+  "style": "line-art",
+  "duration": 53.4,
+  "chapters": [
+    { "id": "hook", "start": 0, "end": 5.82, "label": "Hook: stakes for a non-expert, a number on screen from frame 1" },
+    { "id": "setup", "start": 5.82, "end": 23.7, "label": "Setup: who, what, and the problem, one picture per phrase" },
+    { "id": "turn", "start": 23.7, "end": 39.36, "label": "Turn: the clever part, shown step by step" },
+    { "id": "payoff", "start": 39.36, "end": 53.4, "label": "Payoff and callback on the last word" }
+  ],
+  "audio": { "master": { "lufs": -11.5, "lra": 4 } },
+  "cues": []
+}

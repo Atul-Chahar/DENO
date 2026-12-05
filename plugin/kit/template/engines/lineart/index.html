@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deno Studio film (line art)</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'Poppins'; font-weight: 200; src: url('assets/fonts/poppins-latin-200-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Poppins'; font-weight: 300; src: url('assets/fonts/poppins-latin-300-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Poppins'; font-weight: 400; src: url('assets/fonts/poppins-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Poppins'; font-weight: 500; src: url('assets/fonts/poppins-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Mono'; font-weight: 400; src: url('assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; background: #000; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+  // A line-art film: the story is engine/story.js (what is seen, keyed to the words), the look is engine/lineart.js.
+  // Word times come from captions.json (`studio captions voice.wav --text SCRIPT.md`); captions are drawn by the
+  // engine (lowercase, sentence start on top, the beats below). Read LINEART.md first.
+  import data from './film.json' with { type: 'json' };
+  import { stage, film, FORMAT } from './lib/stage.js';
+  import { mountLineart } from './engine/lineart.js';
+  import makeStory from './engine/story.js';
+
+  const box = stage();
+  const fonts = ['200', '300', '400', '500'].map((w) => document.fonts.load(`${w} 40px Poppins`)).concat(document.fonts.load('400 30px Mono'));
+  await Promise.all(fonts);
+  const caps = await (await fetch('captions.json', { cache: 'no-store' })).json();
+  const art = await mountLineart(box, { w: FORMAT.w, h: FORMAT.h, words: caps.words || [], makeStory, captions: data.captionStyle?.lineart !== false });
+  film({
+    duration: art.duration,
+    seek: (t) => art.seek(t),
+    chapters: data.chapters || [], cues: art.cues, fps: data.fps || 30,
+  });
+</script>
+</body>
+</html>

@@ -29,6 +29,27 @@ Production env (`deno-api`) has: `NVIDIA_NIM_API_KEY`, `WEB_SEARCH_PROVIDER`, `T
 `EXA_API_KEY`, `PEXELS_API_KEY`, `PIXABAY_API_KEY`, `FREESOUND_API_KEY`, `NVIDIA_NIM_EXTRA_API_KEYS`,
 `RUN_QUEUE_*` (defaults: 2 runs per key, 60 waiting max).
 
+### 2026-12-05: line-art faceless short recipe, `studio study`, `studio pack` (branch `claude/project-thread-9kbb08`)
+Built on the Toon3D branch (PR #55; merge that first, then this PR's diff is only the line-art work).
+`studio init <folder> --recipe lineart-short-60`: a 53 s faceless short in black-and-white line art (style
+`line-art`), the second engine recipe (`plugin/kit/template/engines/lineart/`: Canvas2D, story as data keyed to
+"word i of line n"). Ported from the engine behind a real channel's Shorts; renders a 53 s draft in ~17 s on CPU.
+Kit: `scriptWords`/`align` keep each word's script line (captions.json `line`); `studio mix` reads
+film.json `audio.master` (lufs/lra/tp, default -14/11/-1.5); new `studio study <ref> [--against <ours>]` (cuts, still
+frames, holds, motion, loudness via ffmpeg) and `studio pack` (publish.json + CREDITS.json → UPLOAD-PACK.md with
+platform limit checks). New playbook `faceless-shorts`. Next: an offline Whisper fallback for `studio captions` when
+Hugging Face is blocked (an npm-hosted faster-whisper small model worked), and `studio capture` highlight boxes.
+
+### 2026-12-04: Toon3D cartoon story recipe (branch `claude/project-thread-nnol79`)
+`studio init <folder> --recipe cartoon-story-60`: a 67 s vertical cartoon true story (2D bean-head characters in a
+3D toon world, ink lines, lens blur, gliding cameras), style `toon-3d`. First **engine recipe**: the film is code in
+`plugin/kit/template/engines/toon3d/` (plain three.js under the `seek(t)` contract; a port of
+github.com/mromidev/claude-animated-shorts, MIT, from Remotion/R3F), not blocks. `studio init` copies the engine and
+vendors three 0.187 + postprocessing 6.39 from the new deps group `toon3d` into the project (`vendor/`, importmap).
+Frames match the Remotion original. Kenney CC0 props are optional (`assets/kenney/index.json`). Software WebGL
+(no GPU) takes 2–5 s a frame. Next: turn the bridge-specific world into reusable blocks (town, street, workshop,
+room, cast roles) so a new story is mostly data.
+
 ### 2026-11-27: the website around personas (branch `feat/site-personas`, docs/21 §9)
 New `/for` and `/for/<persona>` pages, a "Who are you?" section on the landing page, `/docs/personas`, header
 link "Who it's for", persona rows on pricing and gallery format pages, persona prompts on the dashboard home,

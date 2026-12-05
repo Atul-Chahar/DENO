@@ -42,6 +42,49 @@ function brandCss(kit) {
 `;
 }
 
+/** Engines: a recipe whose film is code (not blocks). Its files and its vendored libraries are copied in at init. */
+const ENGINE_GUIDE = { toon3d: 'TOON3D.md', lineart: 'LINEART.md' };
+const ENGINE_VENDOR = {
+  // [package, file in the package, path in the project]; licences go with the code
+  toon3d: [
+    ['three', 'build/three.module.js', 'vendor/three/three.module.js'],
+    ['three', 'build/three.core.js', 'vendor/three/three.core.js'],
+    ['three', 'examples/jsm/loaders/GLTFLoader.js', 'vendor/three/addons/loaders/GLTFLoader.js'],
+    ['three', 'examples/jsm/utils/BufferGeometryUtils.js', 'vendor/three/addons/utils/BufferGeometryUtils.js'],
+    ['three', 'examples/jsm/utils/SkeletonUtils.js', 'vendor/three/addons/utils/SkeletonUtils.js'],
+    ['three', 'LICENSE', 'vendor/three/LICENSE'],
+    ['postprocessing', 'build/index.js', 'vendor/postprocessing/index.js'],
+    ['postprocessing', 'LICENSE.md', 'vendor/postprocessing/LICENSE.md'],
+  ],
+  // the line-art look draws its captions and labels in Poppins (and real code in JetBrains Mono), both SIL OFL
+  lineart: [
+    ...['200', '300', '400', '500'].map((w) => ['@fontsource/poppins', `files/poppins-latin-${w}-normal.woff2`, `assets/fonts/poppins-latin-${w}-normal.woff2`]),
+    ['@fontsource/poppins', 'LICENSE', 'assets/fonts/LICENSE-poppins.txt'],
+    ['@fontsource/jetbrains-mono', 'files/jetbrains-mono-latin-400-normal.woff2', 'assets/fonts/jetbrains-mono-latin-400-normal.woff2'],
+    ['@fontsource/jetbrains-mono', 'LICENSE', 'assets/fonts/LICENSE-jetbrains-mono.txt'],
+  ],
+};
+// What to do after `init` for each engine
+const ENGINE_NEXT = {
+  toon3d: 'Write SCRIPT.md and get "go"; then the voice, `studio captions voice.wav --text SCRIPT.md --preset beast-mode --words 1`, and rewrite the story in engine/.',
+  lineart: 'Write SCRIPT.md (one spoken line per row) and get "go"; then the voice (assets/voice.wav), `studio captions assets/voice.wav --text SCRIPT.md`, and rewrite engine/story.js. `studio study <reference.mp4>` first if there is a reference.',
+};
+
+async function installEngine(dir, engine) {
+  const src = path.join(TEMPLATE, 'engines', safeName(engine));
+  if (!ENGINE_VENDOR[engine] || !fs.existsSync(src)) die(`unknown engine ${engine}`);
+  fs.rmSync(path.join(dir, 'index.html'), { force: true });
+  copyDir(src, dir);
+  await ensure(engine);
+  for (const [pkg, file, dest] of ENGINE_VENDOR[engine]) {
+    const to = path.join(dir, dest);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(path.join(DEPS, 'node_modules', pkg, file), to);
+  }
+  // captions draw from captions.json; an empty one until `studio captions` writes the real word times
+  if (!fs.existsSync(path.join(dir, 'captions.json'))) writeJSON(path.join(dir, 'captions.json'), { words: [], groups: [] });
+}
+
 export async function init(opts) {
   const name = opts._[1];
   if (!name) die('usage: studio init <folder> [--idea <idea_id>] [--ratio 9:16[,16:9]] [--duration 20] [--style living-ui] [--still --pages 8 --size 1080x1350]');
@@ -54,7 +97,7 @@ export async function init(opts) {
     info(`(no runnable recipe "${opts.recipe}" in the kit yet: starting from the blank template. Runnable: ${runnableRecipes().join(', ')})`);
   }
   if (recipe && still) die('recipes are videos: drop --still, or drop --recipe');
-  copyDir(TEMPLATE, dir, ['recipes']);
+  copyDir(TEMPLATE, dir, ['recipes', 'engines']);
   let ratios = String(opts.ratio || recipe?.ratio || (still ? '4:5' : '16:9')).split(',');
   const custom = opts.size ? String(opts.size).split('x').map(Number) : null;
   for (const r of ratios) if (!RATIOS[r] && !custom) die(`unknown ratio ${r}; use ${Object.keys(RATIOS).join(', ')}`);
@@ -67,16 +110,18 @@ export async function init(opts) {
     recipe: opts.recipe && opts.recipe !== true ? String(opts.recipe) : null,
     formats: ratios.map((r) => (custom ? { ratio: r, w: custom[0], h: custom[1] } : { ratio: r })),
     fps: num(opts.fps, 30),
-    duration: still ? 0 : recipe ? Math.max(...recipe.scenes.map((x) => x.end)) : num(opts.duration, 15),
+    duration: still ? 0 : recipe ? (recipe.duration ?? Math.max(...recipe.scenes.map((x) => x.end))) : num(opts.duration, 15),
     pages: still ? num(opts.pages, 1) : 0,
     stage: 'plan',
     poster: 1,
-    chapters: [],
+    chapters: recipe?.chapters || [],
+    ...(recipe?.engine ? { engine: recipe.engine } : {}),
+    ...(recipe?.audio ? { audio: recipe.audio } : {}),
     clips: [],
     captions: [],
     cues: recipe?.cues || [],
     // Each scene starts as `todo`: it shows the recipe's sample copy, and a full render refuses until it is replaced.
-    ...(recipe ? { scenes: recipe.scenes.map((x) => ({ ...x, todo: true })) } : {}),
+    ...(recipe?.scenes ? { scenes: recipe.scenes.map((x) => ({ ...x, todo: true })) } : {}),
     assets: [],
     deno: { idea_id: opts.idea || null, item_id: null, brief_id: opts.brief || null },
   };
@@ -93,10 +138,15 @@ export async function init(opts) {
   if (kit) writeJSON(path.join(dir, 'brand.json'), kit);
   if (still) fs.renameSync(path.join(dir, 'still.html'), path.join(dir, 'index.html'));
   else fs.rmSync(path.join(dir, 'still.html'), { force: true });
-  if (recipe) fs.renameSync(path.join(dir, 'recipe.html'), path.join(dir, 'index.html'));
+  if (recipe && !recipe.engine) fs.renameSync(path.join(dir, 'recipe.html'), path.join(dir, 'index.html'));
   else fs.rmSync(path.join(dir, 'recipe.html'), { force: true });
+  if (recipe?.engine) await installEngine(dir, recipe.engine);
   saveFilm(dir, film);
   writeJSON(path.join(dir, 'CREDITS.json'), []);
+  if (recipe?.engine) {
+    return info(`Created ${name}/ from the "${recipe.recipe}" recipe (${ratios.join(', ')}, ${film.duration} s): a ${recipe.engine} film that renders as it is (\`studio render --draft\`).
+Next: read ${ENGINE_GUIDE[recipe.engine]}. ${ENGINE_NEXT[recipe.engine]}`);
+  }
   if (recipe) {
     return info(`Created ${name}/ from the "${recipe.recipe}" recipe (${ratios.join(', ')}, ${film.duration} s, ${recipe.scenes.length} scenes). It renders as it is: \`studio render --draft\`.
 Next: write TREATMENT.md and get "go". Then edit film.json "scenes": put the founder's own words, numbers and screens (\`studio capture <url>\` → "src") in each scene's props, adjust start/end, and \`studio fill <scene id>\` when a scene is theirs. No code is needed unless a shot needs something no block does (lib/blocks.js, block "custom").`);

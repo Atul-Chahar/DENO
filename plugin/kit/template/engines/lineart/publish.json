@@ -1,0 +1,19 @@
+{
+  "title": "You Were Doing Free Work for Google",
+  "description": "Every old CAPTCHA showed you two words. Only one of them was the test. The other one was a word from an old book that computers couldn't read... and you read it for them.",
+  "sources": [
+    { "label": "reCAPTCHA (Wikipedia)", "url": "https://en.wikipedia.org/wiki/ReCAPTCHA" },
+    { "label": "The \"819 million hours\" estimate, from one study by UC Irvine researchers", "url": "https://ics.uci.edu/2025/02/10/recaptcha-819-million-hours-of-wasted-human-time-and-billions-of-dollars-in-google-profits/" }
+  ],
+  "credits": [],
+  "voice": "AI voice (Google Gemini TTS)",
+  "fonts": "Poppins, JetBrains Mono (SIL OFL)",
+  "hashtags": ["#shorts", "#captcha", "#google", "#techhistory", "#didyouknow"],
+  "tags": ["captcha", "recaptcha", "google", "im not a robot", "google books", "tech history", "did you know", "internet history"],
+  "pinned": "Be honest: how many traffic lights have you clicked this year?",
+  "category": "Science & Technology",
+  "instagram": {
+    "caption": "You were doing free work for Google and nobody told you.\n\nOld CAPTCHAs showed two words. Only one was the test. The other was a word from an old book that computers couldn't read, so YOU read it for them.\n\nHow many traffic lights have you clicked this year?",
+    "hashtags": ["#captcha", "#google", "#techhistory", "#didyouknow", "#internet"]
+  }
+}

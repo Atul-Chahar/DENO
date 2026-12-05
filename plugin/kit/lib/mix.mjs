@@ -35,6 +35,13 @@ async function sfxTrack(dir, film, cues, duration) {
   return [L, R];
 }
 
+/** Loudness target for the master: film.json audio.master, clamped to sane values; -14 LUFS by default. */
+export function masterTarget(film) {
+  const m = film.audio?.master || {};
+  const clampTo = (v, d, lo, hi) => Math.max(lo, Math.min(hi, num(v, d)));
+  return { lufs: clampTo(m.lufs, -14, -24, -9), lra: clampTo(m.lra, 11, 1, 20), tp: clampTo(m.tp, -1.5, -3, -0.5) };
+}
+
 export async function mix(dir, opts) {
   const film = loadFilm(dir);
   if (film.kind === 'still') return warn('stills have no sound.');
@@ -87,10 +94,13 @@ export async function mix(dir, opts) {
     labels[vi] = '[vmix]';
   }
   const fadeOut = Math.max(0, duration - 0.6).toFixed(3);
-  f.push(`${labels.join('')}amix=inputs=${parts.length}:normalize=0,afade=t=in:d=0.03,afade=t=out:st=${fadeOut}:d=0.6,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.82:level=false:attack=1:release=50,aresample=48000[out]`);
+  // Master target: -14 LUFS for most films; voice-forward shorts are mastered hotter and tighter (film.json
+  // "audio": {"master": {"lufs": -11.5, "lra": 4}}, measured on reference reels with `studio study`).
+  const m = masterTarget(film);
+  f.push(`${labels.join('')}amix=inputs=${parts.length}:normalize=0,afade=t=in:d=0.03,afade=t=out:st=${fadeOut}:d=0.6,loudnorm=I=${m.lufs}:TP=${m.tp}:LRA=${m.lra},alimiter=limit=0.82:level=false:attack=1:release=50,aresample=48000[out]`);
   const master = path.join(audioDir, 'master.wav');
   await run('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', f.join(';'), '-map', '[out]', '-t', duration.toFixed(3), master]);
-  info(`mixed ${parts.map((p) => p.role).join(' + ')} → out/audio/master.wav (-14 LUFS, -1 dBTP)`);
+  info(`mixed ${parts.map((p) => p.role).join(' + ')} → out/audio/master.wav (${m.lufs} LUFS, ${m.tp} dBTP)`);
 
   for (const fmt of fmts) {
     const out = outDir(dir, fmt);

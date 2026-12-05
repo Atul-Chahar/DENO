@@ -31,6 +31,24 @@
       "body": "Page 1: the pain as a question, in the ICP's words. Pages 2–7: one idea each, from the strongest evidenced pains\nor the founder's Story Bank (≤ 25 words a page). Page 8: what to do next + handle. Render with `studio still --pdf`."
     },
     {
+      "slug": "cartoon-story-60",
+      "title": "60 s cartoon true story",
+      "summary": "An absurd true story told by one narrator, 2D cartoon characters in a 3D toon world. Faceless channels.",
+      "tags": [
+        "story",
+        "cartoon",
+        "faceless",
+        "shorts",
+        "history",
+        "science"
+      ],
+      "ratio": "9:16",
+      "seconds": 60,
+      "style": "toon-3d",
+      "runnable": true,
+      "body": "One surprising TRUE story with a visible physical cause and effect, 55–70 s at ~3.7 words per second, one steady\nnarrator, one-word captions. Beats: the absurd fact as the hook (no setup), the setting (year, place, pride), three\nor four escalation beats, the snap, a deadpan \"Luckily … / Unluckily …\", \"You see,\" and the one mechanism through an\neveryday analogy, the consequence, a callback twist on the last word. Every sentence is illustrated literally; never\ndescribe what the viewer already sees. Runnable: `studio init <folder> --recipe cartoon-story-60` starts from a\nfinished 67 s example (a bridge marched down in 1831); keep the look files, rewrite the story, world and cast\n(TOON3D.md in the project). Port of github.com/mromidev/claude-animated-shorts (MIT)."
+    },
+    {
       "slug": "changelog-30",
       "title": "30 s changelog",
       "summary": "Three to five shipped changes, each a 5 s before/after on real UI, with a version stamp.",
@@ -105,6 +123,25 @@
       "style": "swiss-kinetic",
       "runnable": false,
       "body": "Run `studio beats` and `studio captions --text lyrics.txt`. Each section treats the words differently (stack, path,\nmask, scale). The highlight never runs ahead of the voice. Big changes on bar lines."
+    },
+    {
+      "slug": "lineart-short-60",
+      "title": "60 s faceless line-art short",
+      "summary": "A voice-led faceless short in black and white line art that reacts word by word. Explainers, tech stories.",
+      "tags": [
+        "faceless",
+        "shorts",
+        "explainer",
+        "story",
+        "minimal",
+        "line-art",
+        "tech"
+      ],
+      "ratio": "9:16",
+      "seconds": 55,
+      "style": "line-art",
+      "runnable": true,
+      "body": "A 53–60 s vertical short with no person on camera: one narrator, 9 lines of ~150–175 words, and a picture that\nreacts to every stressed word. Pure black, thick white line art, one hero shape that morphs from beat to beat (never\ncuts), one glowing dot (\"you\") that never leaves the screen and grows, a line hand that pushes the story along, small\nreal images (the person's public photo, the real site) that hard-cut in, lowercase captions above and below.\nBeats: a hook that is stakes for someone outside the field (a question title and a counting number on frame 1), the\nsetup, the clever turn shown step by step, the payoff and a callback on the last word. No jargon, no music, a few soft\nreal sounds under the voice, mastered at -11.5 LUFS. Runnable: `studio init <folder> --recipe lineart-short-60`\nstarts from a finished 53 s example (why CAPTCHAs showed two words); rewrite `SCRIPT.md` and `engine/story.js`\n(LINEART.md in the project). Measure a reference first with `studio study`; finish with `studio pack`."
     },
     {
       "slug": "logo-sting-6",
@@ -254,6 +291,21 @@
       "avoid_for": "fast hype reels"
     },
     {
+      "slug": "line-art",
+      "title": "Line art",
+      "summary": "Pure black, thick white line art that morphs, one glowing dot, a line hand, tiny lowercase captions.",
+      "tags": [
+        "minimal",
+        "line-art",
+        "faceless",
+        "black",
+        "explainer",
+        "story"
+      ],
+      "best_for": "faceless explainers and tech stories, voice-led shorts, ideas that are abstract, essays read aloud",
+      "avoid_for": "product UI demos, colourful brands, films with a person on camera, music-led edits"
+    },
+    {
       "slug": "living-ui",
       "title": "Living UI",
       "summary": "The real product, moving: cursor tours, zooms into the action, one action every 3–4 s.",
@@ -303,6 +355,21 @@
       ],
       "best_for": "manifestos, announcements, hooks, music-led reels",
       "avoid_for": "detailed product walkthroughs"
+    },
+    {
+      "slug": "toon-3d",
+      "title": "Toon 3D",
+      "summary": "Flat 2D cartoon characters in a painted 3D toon world with ink lines, lens blur and gliding cameras.",
+      "tags": [
+        "story",
+        "cartoon",
+        "3d",
+        "faceless",
+        "history",
+        "science"
+      ],
+      "best_for": "true-story shorts, history and science explainers, faceless channels, how-it-works stories",
+      "avoid_for": "product UI demos, data-heavy films, brand films that need the founder's real screens"
     },
     {
       "slug": "vertical-captions",

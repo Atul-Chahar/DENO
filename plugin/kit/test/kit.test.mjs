@@ -43,6 +43,13 @@ test('captions: script words keep cue markers', () => {
   assert.equal(words.find((w) => w.text === 'one').cue, true);
 });
 
+test('captions: script words carry their line, so engines can key pictures to "word i of line n"', () => {
+  const words = scriptWords('# Title\n\nFirst line here.\n\nSecond, line.\nThird');
+  assert.deepEqual(words.map((w) => w.line), [0, 0, 0, 1, 1, 2]);
+  const out = align(words, [{ text: 'First', start: 0, end: 0.2 }]);
+  assert.equal(out.at(-1).line, 2);
+});
+
 test('captions: alignment transfers times and fills misheard words', () => {
   const script = scriptWords('Your PRs wait three days');
   const heard = [
@@ -232,6 +239,14 @@ test('recipes: every runnable recipe is a well-formed film, and its sample copy 
     const r = JSON.parse(fs.readFileSync(new URL(`../template/recipes/${slug}.json`, import.meta.url), 'utf8'));
     assert.equal(r.recipe, slug);
     assert.match(r.ratio, /^\d+:\d+$/);
+    if (r.engine) {
+      // an engine recipe is code (template/engines/<engine>), timed by its chapters
+      assert.ok(fs.existsSync(new URL(`../template/engines/${r.engine}/index.html`, import.meta.url)), `${slug}: engine ${r.engine} exists`);
+      assert.ok(r.duration > 0 && r.chapters.length >= 3, slug);
+      r.chapters.forEach((c, i) => assert.equal(c.start, i === 0 ? 0 : r.chapters[i - 1].end, `${slug}/${c.id}: starts where the last chapter ends`));
+      assert.equal(r.chapters.at(-1).end, r.duration, `${slug}: chapters cover the film`);
+      continue;
+    }
     assert.ok(r.scenes.length >= 3, slug);
     r.scenes.forEach((s, i) => {
       assert.ok(blocks.includes(s.block), `${slug}/${s.id}: block ${s.block}`);
@@ -344,4 +359,56 @@ test('render: editing one scene changes only the fingerprints of the chunks it o
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('study: cuts, still share and holds come from frame changes', async () => {
+  const { motionStats } = await import('../lib/study.mjs');
+  // 2 s at 10 fps: moving, a 0.5 s hold, one hard cut, moving
+  const diffs = [...Array(8).fill(2), ...Array(5).fill(0.1), 60, ...Array(5).fill(2)];
+  const s = motionStats(diffs, 10);
+  assert.equal(s.cuts, 1);
+  assert.equal(s.cutTimes[0], 1.4);
+  assert.equal(s.holdMedian, 0.5);
+  assert.equal(s.holdLongest, 0.5);
+  assert.ok(Math.abs(s.stillPct - (100 * 5) / 19) < 0.01);
+});
+
+test('pack: credits and sources land in the description, platform limits are checked', async () => {
+  const { buildPack } = await import('../lib/pack.mjs');
+  const pub = {
+    title: 'You Were Doing Free Work for Google',
+    description: 'Two words, one test.',
+    sources: [{ label: 'reCAPTCHA', url: 'https://en.wikipedia.org/wiki/ReCAPTCHA' }],
+    credits: ["Photo: Luis von Ahn's public profile photo"],
+    voice: 'AI voice',
+    hashtags: ['captcha'],
+    instagram: { caption: 'Free work.', hashtags: ['#a', '#b', '#c', '#d', '#e', '#f'] },
+  };
+  const credits = [{ id: 'openverse:1', file: 'assets/sfx/click.mp3', license: 'cc0', credit: 'qubodup via Openverse (CC0)' }];
+  const { md, problems } = buildPack(pub, credits, { formats: [{ ratio: '9:16' }], duration: 53 });
+  assert.match(md, /Sources:\n- reCAPTCHA: https:\/\/en\.wikipedia\.org/);
+  assert.match(md, /Luis von Ahn's public profile photo/);
+  assert.match(md, /click\.mp3: qubodup via Openverse \(CC0\) \(CC0\)/);
+  assert.match(md, /#shorts #captcha/);
+  assert.ok(problems.some((p) => /6 hashtags/.test(p)));
+  assert.ok(!problems.some((p) => /title/.test(p)));
+  const long = buildPack({ ...pub, title: 'x'.repeat(101) }, [], { duration: 75 }).problems;
+  assert.ok(long.some((p) => /YouTube allows 100/.test(p)) && long.some((p) => /53-60 s/.test(p)));
+});
+
+test('mix: the master loudness target comes from film.json and stays in range', async () => {
+  const { masterTarget } = await import('../lib/mix.mjs');
+  assert.deepEqual(masterTarget({}), { lufs: -14, lra: 11, tp: -1.5 });
+  assert.deepEqual(masterTarget({ audio: { master: { lufs: -11.5, lra: 4 } } }), { lufs: -11.5, lra: 4, tp: -1.5 });
+  assert.equal(masterTarget({ audio: { master: { lufs: 0 } } }).lufs, -9);
+});
+
+test('line art: the sample script, word times and chapters agree', () => {
+  const caps = JSON.parse(fs.readFileSync(new URL('../template/engines/lineart/captions.json', import.meta.url), 'utf8'));
+  const rows = fs.readFileSync(new URL('../template/engines/lineart/SCRIPT.md', import.meta.url), 'utf8').trim().split('\n');
+  const words = scriptWords(rows.join('\n'));
+  assert.equal(words.length, caps.words.length);
+  words.forEach((w, i) => assert.equal(w.line, caps.words[i].line, w.text));
+  const r = JSON.parse(fs.readFileSync(new URL('../template/recipes/lineart-short-60.json', import.meta.url), 'utf8'));
+  assert.ok(Math.abs(r.duration - (caps.words.at(-1).end + 0.8)) < 0.05, 'duration = last word + 0.8 s');
 });

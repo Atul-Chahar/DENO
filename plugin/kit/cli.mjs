@@ -8,8 +8,10 @@ import { capture, crop, frames, sheet, still, strip } from './lib/look.mjs';
 import { loudness, silence, transcript } from './lib/listen.mjs';
 import { matte } from './lib/matte.mjs';
 import { mix } from './lib/mix.mjs';
+import { pack } from './lib/pack.mjs';
 import { doctor, fetchAsset, ideas, init, notes, preview, search, upload } from './lib/project.mjs';
 import { render } from './lib/render.mjs';
+import { study } from './lib/study.mjs';
 import { hasReview, localNotes, reply, review } from './lib/review.mjs';
 import { download, generateSfx, openverseCommand } from './lib/sources.mjs';
 import { fill, place, timeline } from './lib/timeline.mjs';
@@ -21,7 +23,7 @@ import { voice } from './lib/voice.mjs';
 const HELP = `studio — Deno Studio kit (render, check, caption, voice and mix on your machine)
 
 Setup      doctor [--install [--voice] [--captions] [--matte]] · login · logout · config set <key> <value> · ideas
-Project    init <folder> [--recipe saas-launch-32|vertical-feature-15|explainer-30|changelog-30|repo-promo-20|data-story-20] [--idea id] [--ratio 9:16,16:9] [--duration 20] [--style name] [--still --pages 8]
+Project    init <folder> [--recipe saas-launch-32|vertical-feature-15|explainer-30|changelog-30|repo-promo-20|data-story-20|cartoon-story-60|lineart-short-60] [--idea id] [--ratio 9:16,16:9] [--duration 20] [--style name] [--still --pages 8]
            (--recipe: a film that already renders, made of blocks; you change words, screens and timing in film.json)
            preview · verify [--formats 9:16] [--chapter id] · timeline
 Check      check [--formats 9:16] [--chapter id] [--all] [--live]   (verify + one contact sheet at phone width + colour
@@ -34,13 +36,17 @@ Render     render [--draft] [--formats 9:16,16:9] [--from 6 --to 9] [--all] [--s
 Media      search <video|image|sfx|music|icon|youtube> <query> [--source deno|openverse] · fetch <id> [--as whoosh] · download "<link>"|"ytsearch3:<q>" [--license own]
            frames <video> [--name n] · matte <name> · capture <url> · openverse register <email> (optional)
 Listen     transcribe <media> [--format words|text|srt|json] · silence <media> · loudness <media>
+           study <reference.mp4> [--against out/9x16/silent.mp4]   (cuts, still frames, holds, motion, loudness of a
+           reference short, then ours measured the same way, with the gaps to close)
 Sound      beats <track> · voice <script.md> [--engine kokoro|elevenlabs|sarvam] · sfx "<sound>" [--as kind] [--at 2.4] (free synth; ElevenLabs if keyed)
            captions <audio> [--text script.md] [--preset beast-mode|billboard|sideline|butter-serif] · mix [--bed]
 Review     review [--next] [--file out/…mp4] [--port 4747]   (a review page on this machine: the film plays from
            this disk, never uploaded; notes are pinned to frames. Start it in the background, share the link)
            · notes --wait   (blocks until the founder presses "I'm done", then prints the open notes)
            · notes [--all] · reply <note id> fixed|open "what changed on screen, or why not"
-Deliver    upload [--draft | --final] [--idea id] [--summary "what changed"] [--brief id] [--video-url https://…] [--with-video]
+Deliver    pack   (publish.json + CREDITS.json → UPLOAD-PACK.md: YouTube title, description, sources, credits, tags,
+           pinned comment and the Instagram caption, checked against platform limits)
+           · upload [--draft | --final] [--idea id] [--summary "what changed"] [--brief id] [--video-url https://…] [--with-video]
            · notes <item_id> | notes --deno   (notes left on the Deno dashboard instead)   (upload sends poster + contact sheet, ~250 KB; the MP4s stay on this disk.
            --draft: clean verify + a sheet of the draft render. Otherwise: clean verify + a sheet of the mixed file)
 
@@ -98,6 +104,8 @@ const commands = {
   voice: () => voice(projectDir(), args),
   mix: () => mix(projectDir(), args),
   upload: () => upload(projectDir(), args),
+  study: () => study(projectDir(false), args),
+  pack: () => pack(projectDir()),
 };
 
 if (!cmd || cmd === 'help' || args.help) {
