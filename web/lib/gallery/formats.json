@@ -125,6 +125,25 @@
       "body": "Run `studio beats` and `studio captions --text lyrics.txt`. Each section treats the words differently (stack, path,\nmask, scale). The highlight never runs ahead of the voice. Big changes on bar lines."
     },
     {
+      "slug": "lineart-short-60",
+      "title": "60 s faceless line-art short",
+      "summary": "A voice-led faceless short in black and white line art that reacts word by word. Explainers, tech stories.",
+      "tags": [
+        "faceless",
+        "shorts",
+        "explainer",
+        "story",
+        "minimal",
+        "line-art",
+        "tech"
+      ],
+      "ratio": "9:16",
+      "seconds": 55,
+      "style": "line-art",
+      "runnable": true,
+      "body": "A 53–60 s vertical short with no person on camera: one narrator, 9 lines of ~150–175 words, and a picture that\nreacts to every stressed word. Pure black, thick white line art, one hero shape that morphs from beat to beat (never\ncuts), one glowing dot (\"you\") that never leaves the screen and grows, a line hand that pushes the story along, small\nreal images (the person's public photo, the real site) that hard-cut in, lowercase captions above and below.\nBeats: a hook that is stakes for someone outside the field (a question title and a counting number on frame 1), the\nsetup, the clever turn shown step by step, the payoff and a callback on the last word. No jargon, no music, a few soft\nreal sounds under the voice, mastered at -11.5 LUFS. Runnable: `studio init <folder> --recipe lineart-short-60`\nstarts from a finished 53 s example (why CAPTCHAs showed two words); rewrite `SCRIPT.md` and `engine/story.js`\n(LINEART.md in the project). Measure a reference first with `studio study`; finish with `studio pack`."
+    },
+    {
       "slug": "logo-sting-6",
       "title": "6 s logo sting",
       "summary": "The logo builds from a motif of the product in 4 s and holds 2 s; one sound.",
@@ -270,6 +289,21 @@
       ],
       "best_for": "essays, founder letters, thoughtful explainers",
       "avoid_for": "fast hype reels"
+    },
+    {
+      "slug": "line-art",
+      "title": "Line art",
+      "summary": "Pure black, thick white line art that morphs, one glowing dot, a line hand, tiny lowercase captions.",
+      "tags": [
+        "minimal",
+        "line-art",
+        "faceless",
+        "black",
+        "explainer",
+        "story"
+      ],
+      "best_for": "faceless explainers and tech stories, voice-led shorts, ideas that are abstract, essays read aloud",
+      "avoid_for": "product UI demos, colourful brands, films with a person on camera, music-led edits"
     },
     {
       "slug": "living-ui",

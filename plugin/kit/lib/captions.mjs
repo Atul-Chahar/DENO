@@ -6,15 +6,21 @@ import { decodeAudio, formats, info, loadFilm, num, run, saveFilm, writeJSON } f
 
 const norm = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}%$]+/gu, '');
 
+/** Script words in order. Each carries `line`: the row of the script it is on (headings and blank rows don't count),
+ * so an engine can key a picture to "word 3 of line 2". */
 export function scriptWords(text) {
+  let line = -1;
   return text
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/^#+\s.*$/gm, ' ')
     .replace(/[*_>`]/g, '')
     .replace(/\[(.*?)\]\(.*?\)/g, '$1')
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((raw) => ({ text: raw.replace(/[{}]/g, ''), cue: /^\{.*\}[.,!?;:]*$/.test(raw) || /\{[^}]+\}/.test(raw) }));
+    .split('\n')
+    .flatMap((row) => {
+      const ws = row.split(/\s+/).filter(Boolean);
+      if (ws.length) line++;
+      return ws.map((raw) => ({ text: raw.replace(/[{}]/g, ''), cue: /^\{.*\}[.,!?;:]*$/.test(raw) || /\{[^}]+\}/.test(raw), line }));
+    });
 }
 
 /** Give each script word the time of its matching transcribed word (edit-distance alignment); interpolate gaps. */
@@ -62,7 +68,7 @@ export function align(script, heard) {
     const span = (t1 - t0) / (b - a);
     times[i] = [t0 + span * (i - a - 1), t0 + span * (i - a)];
   }
-  return script.map((w, i) => ({ text: w.text, start: round(times[i][0]), end: round(times[i][1]), cue: w.cue || undefined }));
+  return script.map((w, i) => ({ text: w.text, start: round(times[i][0]), end: round(times[i][1]), cue: w.cue || undefined, line: w.line }));
 }
 
 const round = (x) => Math.round(x * 1000) / 1000;

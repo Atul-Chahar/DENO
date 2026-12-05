@@ -34,6 +34,11 @@ Read these before touching index.html. Full playbooks: `get_playbook(<topic>)` t
 - A 3D cartoon story film (three.js): the story is code in `engine/story.js`, not blocks. Read `TOON3D.md` first.
   Keep the look files as they are; change the story, the world and the cast. Captions come from `captions.json`.
 
+## Line-art films (film.json `engine: "lineart"`)
+- A faceless line-art short: `SCRIPT.md` has one spoken line per row; `studio captions assets/voice.wav --text
+  SCRIPT.md` gives every word its time and line; `engine/story.js` keys every picture to `Wt(line, word)`. Read
+  `LINEART.md` first. `studio study <ref.mp4>` before and after; `studio pack` writes the upload text from publish.json.
+
 ## Build: place, fill, look
 - Place the whole film first: `studio place <id> --start a --end b --label "what the viewer sees"` per shot and
   chapter. Placeholders draw as striped blocks in previews and drafts; a full render refuses while any are pending.

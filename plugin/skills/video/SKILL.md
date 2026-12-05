@@ -67,6 +67,9 @@ through `check_copy` (kind `on_screen`). Show the founder the treatment in plain
 - `cartoon-story-60` is different: a cartoon true-story short (2D characters in a 3D toon world, style `toon-3d`)
   whose story is code (`engine/story.js`), not blocks. It starts as a finished example; read `TOON3D.md` in the
   project, keep the look files, and rewrite the story, world and cast to the approved script and its word times.
+- `lineart-short-60` is an engine recipe too: a faceless line-art short (style `line-art`) whose story is code
+  (`engine/story.js`) keyed to "word i of line n" from `captions.json`. Read `LINEART.md` and playbook
+  `faceless-shorts`; `studio study` a reference first, `studio pack` writes the upload text last.
 
 ## 4. Place before you fill
 - Turn the approved treatment into placeholders before building anything: one `studio place` per chapter

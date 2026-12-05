@@ -13,6 +13,7 @@
     "voice": { "kokoro-js": "1.2.1", "@huggingface/transformers": "3.8.1" },
     "captions": { "@huggingface/transformers": "3.8.1" },
     "matte": { "@huggingface/transformers": "3.8.1" },
-    "toon3d": { "three": "0.187.0", "postprocessing": "6.39.6" }
+    "toon3d": { "three": "0.187.0", "postprocessing": "6.39.6" },
+    "lineart": { "@fontsource/poppins": "5.3.0", "@fontsource/jetbrains-mono": "5.3.0" }
   }
 }

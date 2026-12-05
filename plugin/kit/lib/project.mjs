@@ -43,7 +43,7 @@ function brandCss(kit) {
 }
 
 /** Engines: a recipe whose film is code (not blocks). Its files and its vendored libraries are copied in at init. */
-const ENGINE_GUIDE = { toon3d: 'TOON3D.md' };
+const ENGINE_GUIDE = { toon3d: 'TOON3D.md', lineart: 'LINEART.md' };
 const ENGINE_VENDOR = {
   // [package, file in the package, path in the project]; licences go with the code
   toon3d: [
@@ -56,6 +56,18 @@ const ENGINE_VENDOR = {
     ['postprocessing', 'build/index.js', 'vendor/postprocessing/index.js'],
     ['postprocessing', 'LICENSE.md', 'vendor/postprocessing/LICENSE.md'],
   ],
+  // the line-art look draws its captions and labels in Poppins (and real code in JetBrains Mono), both SIL OFL
+  lineart: [
+    ...['200', '300', '400', '500'].map((w) => ['@fontsource/poppins', `files/poppins-latin-${w}-normal.woff2`, `assets/fonts/poppins-latin-${w}-normal.woff2`]),
+    ['@fontsource/poppins', 'LICENSE', 'assets/fonts/LICENSE-poppins.txt'],
+    ['@fontsource/jetbrains-mono', 'files/jetbrains-mono-latin-400-normal.woff2', 'assets/fonts/jetbrains-mono-latin-400-normal.woff2'],
+    ['@fontsource/jetbrains-mono', 'LICENSE', 'assets/fonts/LICENSE-jetbrains-mono.txt'],
+  ],
+};
+// What to do after `init` for each engine
+const ENGINE_NEXT = {
+  toon3d: 'Write SCRIPT.md and get "go"; then the voice, `studio captions voice.wav --text SCRIPT.md --preset beast-mode --words 1`, and rewrite the story in engine/.',
+  lineart: 'Write SCRIPT.md (one spoken line per row) and get "go"; then the voice (assets/voice.wav), `studio captions assets/voice.wav --text SCRIPT.md`, and rewrite engine/story.js. `studio study <reference.mp4>` first if there is a reference.',
 };
 
 async function installEngine(dir, engine) {
@@ -104,6 +116,7 @@ export async function init(opts) {
     poster: 1,
     chapters: recipe?.chapters || [],
     ...(recipe?.engine ? { engine: recipe.engine } : {}),
+    ...(recipe?.audio ? { audio: recipe.audio } : {}),
     clips: [],
     captions: [],
     cues: recipe?.cues || [],
@@ -132,7 +145,7 @@ export async function init(opts) {
   writeJSON(path.join(dir, 'CREDITS.json'), []);
   if (recipe?.engine) {
     return info(`Created ${name}/ from the "${recipe.recipe}" recipe (${ratios.join(', ')}, ${film.duration} s): a ${recipe.engine} film that renders as it is (\`studio render --draft\`).
-Next: read ${ENGINE_GUIDE[recipe.engine]}. Write SCRIPT.md and get "go"; then the voice, \`studio captions voice.wav --text SCRIPT.md --preset beast-mode --words 1\`, and rewrite the story in engine/.`);
+Next: read ${ENGINE_GUIDE[recipe.engine]}. ${ENGINE_NEXT[recipe.engine]}`);
   }
   if (recipe) {
     return info(`Created ${name}/ from the "${recipe.recipe}" recipe (${ratios.join(', ')}, ${film.duration} s, ${recipe.scenes.length} scenes). It renders as it is: \`studio render --draft\`.

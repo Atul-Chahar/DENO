@@ -23,8 +23,8 @@ def test_every_document_has_a_title_summary_and_body(kind: str) -> None:
 
 
 def test_expected_catalogue() -> None:
-    assert len(list_docs("styles")) == 9
-    assert len(list_docs("recipes")) == 15
+    assert len(list_docs("styles")) == 10
+    assert len(list_docs("recipes")) == 16
     assert {d.slug for d in list_docs("skills")} == {
         "video",
         "sound",
