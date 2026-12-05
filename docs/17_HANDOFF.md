@@ -21,7 +21,10 @@ the website (this branch's new UI) goes to a **new Vercel account**, the API + M
 server**. Built (not deployed): `deploy/vultr/` (setup script, systemd units, Caddy, env template),
 `NEXT_PUBLIC_API_URL` in `web/lib/site.ts`. Checks: tsc, eslint, `next build`, ruff, 429 unit tests; API run
 locally with uvicorn (healthz 200, `/mcp` 401 with OAuth metadata), worker + scheduler import with both crons.
-**Waiting on Atul:** the Vultr server (IP / SSH) and the new Vercel account, then docs/27 §4 A→E. The plugin
+**Website deployed 2026-12-05** on the new Vercel account (team `luna-5982`, project `deno-web`):
+https://deno-web-zeta.vercel.app, deployed from this branch with the CLI (no Git connection yet). Env: Supabase URL +
+publishable key, `NEXT_PUBLIC_SITE_URL`. `BACKEND_URL` / `NEXT_PUBLIC_API_URL` wait for the server.
+**Waiting on Atul:** the Vultr server (IP / SSH), then docs/27 §4 A, C→E. The plugin
 and kit still point at the old API on purpose until the server passes the test list (docs/27 §4 D).
 
 ### 2026-12-03: pivot to an all-round AI video tool (branch `feat/new-homepage`, local commits, NOT pushed)
