@@ -4,8 +4,8 @@
 # a local Redis for the job queue, and Caddy for HTTPS.
 #
 #   ssh root@<server-ip>
-#   curl -fsSL https://raw.githubusercontent.com/Atul-Chahar/DENO/main/deploy/vultr/setup.sh -o setup.sh
-#   DENO_API_HOST=api.example.com bash setup.sh
+#   curl -fsSL https://raw.githubusercontent.com/Atul-Chahar/DENO/<branch>/deploy/vultr/setup.sh -o setup.sh
+#   DENO_API_HOST=api.example.com BRANCH=<branch> bash setup.sh
 #
 # DENO_API_HOST: the API's public hostname. No domain yet? Use <ip-with-dashes>.sslip.io,
 # e.g. 203-0-113-7.sslip.io; Caddy still gets a real HTTPS certificate for it.
@@ -75,7 +75,8 @@ if [ "${NEED_ENV:-0}" = 1 ]; then
 fi
 
 echo "==> database migrations (shared Supabase DB: additive only)"
-sudo -u $APP_USER -H bash -lc "cd $APP_DIR && set -a && . ./.env && set +a && ./.venv/bin/alembic upgrade head"
+# The app reads /opt/deno/.env itself (never shell-sourced: passwords may contain & or $).
+sudo -u $APP_USER -H bash -lc "cd $APP_DIR && ./.venv/bin/alembic upgrade head"
 
 systemctl restart deno-api deno-worker deno-scheduler
 sleep 5
