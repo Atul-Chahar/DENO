@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { SITE_URL } from '@/lib/site';
 import { BRAND } from '@/lib/v2/content';
@@ -25,9 +24,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: `${BRAND}: your AI makes the video`, description: 'Videos made by the AI you already pay for. Pay once, no credits.' },
 };
 
-export default async function V2Layout({ children }: { children: React.ReactNode }) {
-  // Reading the request makes the page dynamic, so every response gets a fresh CSP nonce.
-  await headers();
+export default function V2Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="v2">{children}</body>

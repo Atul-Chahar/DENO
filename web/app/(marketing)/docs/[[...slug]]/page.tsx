@@ -10,6 +10,12 @@ import { BRAND } from '@/lib/v2/content';
 
 type Params = Promise<{ slug?: string[] }>;
 
+// Every docs page is built once and served from the CDN; unknown paths are a static 404 (docs/27 §7).
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return [{ slug: [] }, ...DOCS.filter((d) => d.slug !== 'index').map((d) => ({ slug: [d.slug] }))];
+}
+
 function resolve(slug: string[] | undefined) {
   if (!slug || slug.length === 0) return findDoc('index');
   if (slug.length > 1 || slug[0] === 'index') return undefined;

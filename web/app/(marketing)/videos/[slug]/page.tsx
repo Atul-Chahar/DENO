@@ -9,6 +9,12 @@ import { SITE_URL } from '@/lib/site';
 
 type Params = Promise<{ slug: string }>;
 
+// Built once per gallery video and served from the CDN (docs/27 §7).
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return VIDEOS.map((v) => ({ slug: v.slug }));
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const v = findVideo((await params).slug);
   if (!v) return { title: 'Video gallery — Deno' };

@@ -1,5 +1,6 @@
 /* Lucide icon paths (ISC licence), drawn inline so the page needs no icon package. */
 import type { ReactNode } from 'react';
+import { LOGOS } from '@/lib/v2/logos';
 
 const PATHS: Record<string, ReactNode> = {
   check: <path d="M20 6 9 17l-5-5" />,
@@ -49,5 +50,5 @@ export function Icon({ name, size = 16, stroke = 2 }: { name: IconName; size?: n
 
 /** A brand logo from /assets/logos (Simple Icons, CC0). Shown only to say which tools it works with. */
 export function Logo({ name, size = 18 }: { name: string; size?: number }) {
-  return <img src={`/assets/logos/${name}.svg`} width={size} height={size} alt="" aria-hidden="true" />;
+  return <img src={LOGOS[name] ?? `/assets/logos/${name}.svg`} width={size} height={size} alt="" aria-hidden="true" />;
 }

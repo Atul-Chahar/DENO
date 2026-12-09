@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { FontLinks } from '@/components/FontLinks';
 import { BRAND } from '@/lib/v2/content';
@@ -16,9 +15,7 @@ export const metadata: Metadata = {
   description: 'Your video studio.',
 };
 
-export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  // Reading the request makes the page dynamic, so every response gets a fresh CSP nonce.
-  await headers();
+export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <head>

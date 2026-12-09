@@ -88,3 +88,40 @@ Files: `deploy/vultr/` (`setup.sh`, three `.service` units, `Caddyfile`, `env.ex
 ## 6. Rollback
 The old Vercel projects are untouched. If the server fails, point `BACKEND_URL`/`NEXT_PUBLIC_API_URL` back
 to the old API (once that account is unpaused) and redeploy the website.
+
+## 7. Staying inside the free Vercel plan (website only)
+
+The website is the only thing on Vercel; the API, MCP, runs and live progress are on the Vultr server and cost
+Vercel nothing. Hobby limits that matter (vercel.com/docs/plans/hobby, read 2026-12-09): **CDN requests 1M,
+function invocations 1M, Active CPU 4 h, Fast Data Transfer 100 GB, Fast Origin Transfer 10 GB, image
+transformations 5k** per month. Going over pauses that feature for 30 days.
+
+### What the site does (2026-12-09)
+| Visit | What runs on Vercel |
+|---|---|
+| Homepage `/`, `/in` | Static HTML from the CDN, rebuilt at most every 5 min per region. The proxy runs only to pick the India page by country (no Supabase call, ~1 ms). |
+| Docs, videos, formats, legal, install scripts, llms.txt, `/md/*`, 404s | Static from the CDN. **No function.** Unknown URLs get the static 404 (bots can't burn CPU). |
+| Sign-in, consent, checkout, dashboard (`/auth*`, `/oauth/*`, `/checkout`, `/app/*`) | Proxy (Supabase session + CSP nonce) + one server render. |
+| Dashboard data, live run progress | Browser → API server directly (`NEXT_PUBLIC_API_URL`). **Not Vercel.** |
+| Images | No `next/image`, so no image transformations. Homepage logos are inlined (`lib/v2/logos.ts`); other `/assets` files are cached a week in the browser. |
+
+### Budget for 10,000 monthly users
+Assumptions per user per month: 4 homepage/docs visits, 6 sign-in/dashboard sessions of 2 page loads each.
+
+| Limit | Estimate | Share |
+|---|---|---|
+| Function invocations | 10k × (4 proxy on `/` + 12 dashboard pages × 2) ≈ **280k** | 28 % of 1M |
+| Active CPU | 10k × (4 × 1 ms + 12 × ~50 ms) ≈ 6,000 s ≈ **1.7 h** (+ ~15 min homepage rebuilds) | ~45 % of 4 h |
+| CDN requests | first visit ~16 files (HTML, 7 JS, 2 CSS, fonts, icon; logos are inlined); later visits ~3–5 (JS/fonts cached forever) ≈ 10k × (16 + 15 × 4) ≈ **760k** | ~75 % of 1M |
+| Fast Data Transfer | ~250 KB HTML (≈ 50 KB compressed) + ~300 KB JS first visit ≈ **5–8 GB** | ~8 % of 100 GB |
+| Image transformations | **0** | 0 % |
+
+**CDN requests are the first limit to watch.** Every file a browser fetches counts, even when cached at the CDN.
+Check monthly: Vercel → team `luna-5982` → **Usage**. If CDN requests pass ~700k in a month, next steps in order:
+1. Serve the remaining `/assets/*` files and the Next.js JS/CSS from the Vultr server (Caddy, 5 TB bandwidth included).
+2. Run the whole website on the Vultr server too (`next start` behind Caddy) and keep Vercel for nothing.
+3. Vercel Pro ($20/month, 10M CDN requests), which is also needed before taking payments (Hobby is non-commercial).
+
+### Protect against abuse
+Vercel → project `deno-web` → **Firewall**: keep **Attack Challenge Mode** off normally, switch it on if a bot
+floods the site. Bots on the dashboard routes are the only way to burn CPU; the static pages cost nothing extra.

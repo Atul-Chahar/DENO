@@ -8,6 +8,12 @@ import { FORMATS, STYLES, findFormat, findStyle, formatHref, formatPrompt, isSti
 
 type Params = Promise<{ slug: string }>;
 
+// Built once per format and served from the CDN (docs/27 §7).
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return FORMATS.map((f) => ({ slug: f.slug }));
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const f = findFormat((await params).slug);
   if (!f) return { title: 'Video formats — Deno' };

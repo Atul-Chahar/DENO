@@ -14,6 +14,13 @@ and stills: the founder's Claude Code writes the film as HTML/JS, the local `stu
 14 (money), 19 (many users at once).
 
 ## 1b. Latest
+### 2026-12-09: website tuned for the free Vercel plan (docs/27 §7)
+Every public page is static (home per price region `/` + `/in`, docs, videos, legal, install scripts, 404); the proxy
+runs only on `/` (country → `/in`) and sign-in/dashboard routes; the browser calls the API server directly
+(`NEXT_PUBLIC_API_URL`); homepage logos inlined. Budget for 10k users/month: ~75 % of CDN requests (the limit to
+watch), ~45 % Active CPU, ~28 % invocations. Static pages use a fixed CSP (`'unsafe-inline'` scripts); dynamic pages
+keep the nonce CSP.
+
 ### 2026-12-05: old Vercel account paused; moving to a new Vercel account + a Vultr server (docs/27)
 The old Hobby account (10 projects) was paused on 2026-12-04 20:36 UTC: `FAIR_USE_LIMITS_EXCEEDED`,
 `fluidCpuDuration`. Every project on it answers 402 `DEPLOYMENT_DISABLED`, including the MCP. Atul's decision:

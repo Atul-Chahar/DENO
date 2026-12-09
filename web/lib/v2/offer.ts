@@ -25,7 +25,7 @@ interface OfferOut {
 export async function liveOffer(country: string | null): Promise<Offer> {
   const q = country ? `?country=${encodeURIComponent(country)}` : '';
   try {
-    const res = await fetch(`${API}/api/v1/billing/offer${q}`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(2500) });
+    const res = await fetch(`${API}/api/v1/billing/offer${q}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(2500) });
     if (!res.ok) throw new Error(String(res.status));
     const o = (await res.json()) as OfferOut;
     return {

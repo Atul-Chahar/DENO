@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { buildCsp } from './lib/csp';
 
 const backendUrl = process.env.BACKEND_URL ?? 'http://127.0.0.1:8000';
 
@@ -31,7 +32,14 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Logos and other files in public/assets: browsers keep them a week instead of asking again on every visit
+      // (each re-check is a CDN request on the free plan, docs/27 §7). Rename a file to change it.
+      { source: '/assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
+      // Static pages get a fixed CSP here; the proxy sets a per-request nonce CSP on the pages it runs for.
+      { source: '/((?!app|auth|oauth|checkout|_next).*)', headers: [{ key: 'Content-Security-Policy', value: buildCsp(null) }] },
+    ];
   },
 };
 

@@ -4,6 +4,10 @@
  */
 import { createClient } from '@/lib/supabase/client';
 
+/** The API server, called directly from the browser so dashboard traffic never passes through Vercel (docs/27 §7).
+ * Empty = same origin (the /api rewrite in next.config.ts, used in local development). */
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '');
+
 // ---- types -------------------------------------------------------------------------
 
 export type RunStatus = 'queued' | 'running' | 'awaiting_review' | 'succeeded' | 'failed' | 'cancelled';
@@ -420,7 +424,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = { ...(await authHeaders()), ...(init.headers as Record<string, string> | undefined) };
-  const res = await fetch(`/api/v1${path}`, { ...init, headers });
+  const res = await fetch(`${API_BASE}/api/v1${path}`, { ...init, headers });
   if (!res.ok) {
     let message = `${res.status} ${res.statusText}`;
     let code: string | undefined;
@@ -603,7 +607,7 @@ export async function streamEvents(
 ): Promise<void> {
   const headers: Record<string, string> = { Accept: 'text/event-stream', ...(await authHeaders()) };
   if (resume?.lastEventId) headers['Last-Event-ID'] = resume.lastEventId;
-  const res = await fetch(path, { headers, signal });
+  const res = await fetch(path.startsWith('/api/') ? `${API_BASE}${path}` : path, { headers, signal });
   if (!res.ok || !res.body) throw new ApiError(res.status, 'stream failed');
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '';
