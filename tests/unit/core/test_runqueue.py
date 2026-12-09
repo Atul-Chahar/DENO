@@ -7,7 +7,7 @@ import pytest
 from redis.exceptions import ConnectionError as RedisConnectionError
 
 from deno_core import runqueue
-from deno_core.errors import Busy
+from deno_core.errors import Busy, FeatureUnavailable
 from deno_core.runqueue import Place, RunQueue, ensure_room
 from deno_core.settings import Settings
 
@@ -103,7 +103,9 @@ async def test_a_redis_outage_fails_open() -> None:
 
 
 async def test_a_very_long_line_refuses_new_runs_politely(monkeypatch: pytest.MonkeyPatch) -> None:
-    settings = Settings(_env_file=None, environment="test", run_queue_max_waiting=3, run_queue_capacity=2)  # type: ignore[call-arg]
+    settings = Settings(  # type: ignore[call-arg]
+        _env_file=None, environment="test", run_queue_max_waiting=3, run_queue_capacity=2, nvidia_nim_api_key="k"
+    )
     r = fakeredis.FakeAsyncRedis()
     q = runqueue.run_queue(r, settings)
     for run in ("a", "b"):
@@ -124,3 +126,23 @@ async def test_read_only_position_for_status_displays() -> None:
     assert await q.position("b") == 2
     assert await q.position("nobody") is None
     assert await RunQueue(Down(), capacity=1, lease_s=1).position("a") is None  # type: ignore[arg-type]
+
+
+async def test_without_a_nim_key_llm_runs_are_switched_off() -> None:
+    """The video product needs no NIM key; validation and content plans then refuse before anything is saved."""
+    settings = Settings(_env_file=None, environment="test", nvidia_nim_api_key="", nvidia_nim_extra_api_keys="")  # type: ignore[call-arg]
+    assert not settings.llm_enabled
+    with pytest.raises(FeatureUnavailable, match="switched off"):
+        await ensure_room(None, settings)
+
+
+def test_production_starts_without_a_nim_key() -> None:
+    settings = Settings(  # type: ignore[call-arg]
+        _env_file=None,
+        environment="production",
+        supabase_url="https://x.supabase.co",
+        database_url="postgresql+asyncpg://u:p@h:6543/postgres",
+        nvidia_nim_api_key="",
+        nvidia_nim_extra_api_keys="",
+    )
+    assert settings.environment == "production" and not settings.llm_enabled

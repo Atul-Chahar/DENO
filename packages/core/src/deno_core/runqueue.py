@@ -29,7 +29,7 @@ from typing import cast
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from deno_core.errors import Busy
+from deno_core.errors import Busy, FeatureUnavailable
 from deno_core.logging import get_logger
 from deno_core.settings import Settings
 
@@ -190,9 +190,19 @@ def run_queue(redis: Redis, settings: Settings) -> RunQueue:
     return RunQueue(redis, capacity=settings.run_queue_slots, lease_s=settings.run_time_budget_s + 150)
 
 
+LLM_OFF_MESSAGE = "Idea validation and content plans are switched off on this server. Video tools work as usual."
+
+
+def require_llm(settings: Settings) -> None:
+    """Refuse an LLM run up front when no NVIDIA NIM key is configured (the video product needs none)."""
+    if not settings.llm_enabled:
+        raise FeatureUnavailable(LLM_OFF_MESSAGE)
+
+
 async def ensure_room(redis: Redis | None, settings: Settings) -> None:
     """Refuse a new run (503, with a time to come back) when the line is already very long. Checked before the
     run is created, so a refused request costs the founder nothing."""
+    require_llm(settings)
     if redis is None:
         return
     waiting = await run_queue(redis, settings).waiting()

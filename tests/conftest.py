@@ -11,6 +11,8 @@ _TMP = Path(tempfile.mkdtemp(prefix="deno-tests-"))
 os.environ["ENVIRONMENT"] = "test"
 os.environ["SUPABASE_URL"] = ""
 os.environ["LOG_JSON"] = "false"
+# A dummy NIM key: tests create validation runs, which a server without a key refuses (docs/27). Never called.
+os.environ["NVIDIA_NIM_API_KEY"] = "test-not-a-real-key"
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:

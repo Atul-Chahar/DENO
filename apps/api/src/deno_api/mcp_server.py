@@ -41,7 +41,7 @@ from deno_core.db.repositories import UserScope
 from deno_core.errors import DenoError
 from deno_core.jobs import TASK_VALIDATION_RUN, enqueue
 from deno_core.logging import get_logger
-from deno_core.runqueue import Place, ensure_room, run_queue
+from deno_core.runqueue import Place, ensure_room, require_llm, run_queue
 from deno_core.settings import Settings
 from deno_gates import GateContext, compute_adaptive_threshold, run_gates, score_quality
 from deno_studio import get_doc, list_docs, media, personas, rulebook, search_docs
@@ -208,6 +208,7 @@ def build_mcp(app: FastAPI, settings: Settings) -> tuple[MCPServer[Any], Starlet
             raise ToolError("Describe the idea in at least a sentence or two.")
 
         async def work(scope: UserScope, client: str | None) -> dict[str, Any]:
+            require_llm(settings)  # before the idea is saved: no NIM key, no validation
             await scope.ensure_profile()
             project = await scope.create_project(text[:4000], None)
             await _check_quota(scope)

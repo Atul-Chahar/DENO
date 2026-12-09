@@ -58,6 +58,13 @@ class Busy(DenoError):
     message = "Deno is very busy right now. Try again in a few minutes."
 
 
+class FeatureUnavailable(DenoError):
+    """A feature this server has switched off (e.g. idea validation without an NVIDIA NIM key)."""
+
+    code = "feature_unavailable"
+    message = "This feature is not available on this server."
+
+
 class UpstreamUnavailable(DenoError):
     code = "upstream_unavailable"
     message = "A service we depend on is unavailable. Try again shortly."

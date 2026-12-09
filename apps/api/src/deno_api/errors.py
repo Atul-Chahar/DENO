@@ -18,6 +18,7 @@ from deno_core.errors import (
     Busy,
     Conflict,
     DenoError,
+    FeatureUnavailable,
     InvalidInput,
     NotFound,
     PermissionDenied,
@@ -38,6 +39,7 @@ STATUS_BY_ERROR: dict[type[DenoError], int] = {
     RateLimited: 429,
     UpstreamUnavailable: 503,
     Busy: 503,
+    FeatureUnavailable: 503,
 }
 
 CODE_BY_STATUS = {

@@ -23,8 +23,9 @@ priority first:
 Names are case-insensitive, and unknown variables are ignored (so `NVIDIA_NIM_MODEL`, `GATEWAY_PORT`
 and other leftovers in an old `.env` do nothing). Lists are comma-separated.
 
-With `ENVIRONMENT=production` the process **refuses to start** unless `SUPABASE_URL`,
-`NVIDIA_NIM_API_KEY` and a `postgresql…` `DATABASE_URL` are set, and, with `WEB_SEARCH_PROVIDER=brave`,
+With `ENVIRONMENT=production` the process **refuses to start** unless `SUPABASE_URL` and a
+`postgresql…` `DATABASE_URL` are set (`NVIDIA_NIM_API_KEY` is optional since 2026-12-09: without it idea
+validation and content plans answer 503 `feature_unavailable`, the video tools work as usual), and, with `WEB_SEARCH_PROVIDER=brave`,
 a `BRAVE_SEARCH_API_KEY`.
 
 Legend for the **Prod** column: 🔒 = a secret Vercel env var, `—` = not set (default applies).

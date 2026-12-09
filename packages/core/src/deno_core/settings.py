@@ -173,6 +173,12 @@ class Settings(BaseSettings):
         return list(dict.fromkeys(k.strip() for k in raw if k.strip()))
 
     @property
+    def llm_enabled(self) -> bool:
+        """Idea validation and content plans call NVIDIA NIM; the video tools never do. Without a key the server
+        still starts and those two features answer that they are switched off (docs/27)."""
+        return bool(self.nim_keys())
+
+    @property
     def run_queue_slots(self) -> int:
         """Runs that execute at once: ``run_queue_capacity`` per NIM key."""
         return self.run_queue_capacity * max(1, len(self.nim_keys()))
@@ -185,7 +191,6 @@ class Settings(BaseSettings):
             name
             for name, ok in {
                 "SUPABASE_URL": bool(self.supabase_url),
-                "NVIDIA_NIM_API_KEY": bool(self.nvidia_nim_api_key.get_secret_value()),
                 "DATABASE_URL": self.database_url.startswith("postgresql"),
                 "BRAVE_SEARCH_API_KEY": self.web_search_provider != "brave"
                 or bool(self.brave_search_api_key.get_secret_value()),
