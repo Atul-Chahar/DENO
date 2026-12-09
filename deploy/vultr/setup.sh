@@ -41,6 +41,7 @@ ufw allow 443/tcp
 ufw --force enable
 
 echo "==> app user and code"
+git config --global --add safe.directory "$APP_DIR" 2>/dev/null || true
 id -u "$APP_USER" >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/$APP_USER --shell /bin/bash $APP_USER
 if [ ! -d "$APP_DIR/.git" ]; then
   git clone --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
