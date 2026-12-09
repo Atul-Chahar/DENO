@@ -1,6 +1,7 @@
 # 27 — Website on a new Vercel account, backend on a Vultr server
 
-Status: **files built, not deployed** (2026-12-05). Decided by Atul on 2026-12-05 after the old Vercel Hobby
+Status: **website and backend deployed** (2026-12-09): site https://deno-web-zeta.vercel.app, API
+https://45-76-19-61.sslip.io. Left: §4 C (Supabase URLs), D (plugin address), E (signed-in tests). Decided by Atul on 2026-12-05 after the old Vercel Hobby
 account was paused for going over the Fluid Active CPU limit (`FAIR_USE_LIMITS_EXCEEDED`,
 `fluidCpuDuration`, 2026-12-04 20:36 UTC). This replaces the "Vercel + Supabase + Upstash only" rule.
 

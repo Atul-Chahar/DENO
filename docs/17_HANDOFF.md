@@ -24,7 +24,14 @@ locally with uvicorn (healthz 200, `/mcp` 401 with OAuth metadata), worker + sch
 **Website deployed 2026-12-05** on the new Vercel account (team `luna-5982`, project `deno-web`):
 https://deno-web-zeta.vercel.app, deployed from this branch with the CLI (no Git connection yet). Env: Supabase URL +
 publishable key, `NEXT_PUBLIC_SITE_URL`. `BACKEND_URL` / `NEXT_PUBLIC_API_URL` wait for the server.
-**Waiting on Atul:** the Vultr server (IP / SSH), then docs/27 §4 A, C→E. The plugin
+**Backend live 2026-12-09** on Vultr `45.76.19.61` (Tokyo, High Performance AMD 2 vCPU / 4 GB, $24/mo):
+https://45-76-19-61.sslip.io (`/readyz` ok: database + Redis), MCP `https://45-76-19-61.sslip.io/mcp`. SSH as root with
+the key from this PC. Code from branch `feat/new-homepage` (`/opt/deno`; update = re-run
+`DENO_API_HOST=45-76-19-61.sslip.io BRANCH=feat/new-homepage bash setup.sh`). Migration 0007 (payments table) applied
+to the shared DB. **No NVIDIA key on purpose** (Atul, 2026-12-09): the key is now optional; validation and content
+plans answer 503 `feature_unavailable`. The website's `BACKEND_URL` / `NEXT_PUBLIC_API_URL` point at the server.
+**Waiting on Atul:** Supabase Site URL + redirect URL for the new site (docs/27 §4 C), then sign in and add the MCP
+in Claude to finish the test list (§4 E). After that: switch the plugin/kit address (§4 D) and merge to `main`. The plugin
 and kit still point at the old API on purpose until the server passes the test list (docs/27 §4 D).
 
 ### 2026-12-03: pivot to an all-round AI video tool (branch `feat/new-homepage`, local commits, NOT pushed)
